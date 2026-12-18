@@ -1,0 +1,68 @@
+"""Pack original dot shapes as native PetUI two-byte RGB565 palette runs."""
+import math,itertools
+f=open('art.h','w')
+print('typedef struct{int w,h,n;unsigned char*b;} Art;',file=f)
+ids=[]
+def art(name,w,h,dots):
+ a=[0]*(w*h)
+ for x,y,r,c in dots:
+  for i in range(max(0,x-r),min(w,x+r+1)):
+   for j in range(max(0,y-r),min(h,y+r+1)):
+    if (i-x)**2+(j-y)**2<=r*r:a[j*w+i]=c+1
+ # Explicit background occupies the final palette entry. No transparent skips.
+ n=max(a)
+ a=[p or n+1 for p in a]
+ b=[n]+[0,0]*n
+ for row in range(h):
+  for k,g in itertools.groupby(a[row*w:(row+1)*w]):
+   m=sum(1 for _ in g)
+   while m:
+    z=min(m,128);b.extend([127+z,k]);m-=z
+ print('static unsigned char pic_%s[]={%s};'%(name,','.join(map(str,b))),file=f)
+ ids.append((name,w,h,len(b)))
+for name,n,step,r in [('digit',7,14,6),('minus',4,12,5),('strip',21,10,3)]:
+ art(name,n*step,2*r+1,[(step//2+step*i,r,r,i+1)for i in range(n)])
+# Small units are pixel glyphs so no device font coverage is assumed.
+for j in [3,5]:
+ art('degree%d'%j,2*j+1,2*j+1,[(x+j,y+j,0,1) for x in range(-j,j+1) for y in range(-j,j+1) if (j-2)**2<(x*x+y*y)<=j*j+1])
+glyphs=[
+ (0,5,["#...#","#...#","#...#","#...#","#####","#....","#...."]),
+ (13,5,[".####","#...#","#...#","#...#",".####","....#",".###."]),
+ (26,1,["...#","...#","..#.","..#.",".#..",".#..","#..."]),
+ (37,5,["##.###","#.#..#","#.#..#","#.#..#","#.#..#"]),
+ (51,0,["###","..#",".##","..#","###"])]
+art("pmUnit",57,19,[(x+i*2+a,y+j*2+b,0,1)for x,y,g in glyphs for j,row in enumerate(g) for i,ch in enumerate(row) if ch=="#" for a in range(2)for b in range(2)])
+art("gauge",120,7,[(4+8*k,3,3,k+1) for k in range(15)])
+for j in range(1,8):art('dot%d'%j,2*j+1,2*j+1,[(j,j,j,1)])
+for j in range(19):
+ art('bar%d'%j,9,7*max(1,j),[(4,7*max(1,j)-4-i*7,3,1)for i in range(max(j,1))])
+for k in range(1,7):
+ a=[]
+ for x in range(-8,9):
+  for y in range(-7,8):
+   q=x*x+y*y
+   if k==1:
+    if q<=17 or (36<=q<=53 and (x*y==0 or abs(x)==abs(y))):a.append((25+x*3,23+y*3,1,2))
+   elif (x+5)**2+y*y<=9 or (x-1)**2+(y+2)**2<=19 or (x-5)**2+y*y<=9 or (0<=y<=3 and abs(x)<=5):a.append((25+x*3,23+y*3,1,1))
+   elif k>2 and y in (5,6,7) and abs(x)<=6 and (x+y)%4==2:a.append((25+x*3,23+y*3,1,2 if k>=5 else 1))
+ art('mini%d'%k,51,46,a)
+art('cloud',179,110,[(89+x*10,68+y*10,4 if y<2 else 3,1)for x in range(-8,9)for y in range(-6,4)if (x+5)**2+y*y<=9 or (x-1)**2+(y+2)**2<=19 or (x-5)**2+y*y<=9 or (0<=y<=3 and abs(x)<=5)])
+for j in range(2):
+ art('sun%d'%j,170,170,[(85+x*6,85+y*6,3 if x+y<1 else 2 if x+y<11 else 1,1)for x in range(-13,14)for y in range(-13,14)if x*x+y*y<=175 and (not j or y<2)])
+# One disk for all eight phases. Each palette slot represents a lighting mask.
+masks=[]
+a=[]
+for y in range(-10,11):
+ for x in range(-10,11):
+  if x*x+y*y<=101:
+   bits=sum(1<<j for j in range(8) if (x if j<=4 else -x)>math.cos(j*math.pi/4)*math.sqrt(101-y*y))
+   if bits not in masks:masks.append(bits)
+   a.append((64+x*6,64+y*6,2,1+masks.index(bits)))
+print("static const unsigned char moonMasks[]={"+",".join(map(str,masks))+"};",file=f)
+art('moon',129,129,a)
+art('arc',242,120,[(round(121-115*math.cos(k*math.pi/36)),round(113-108*math.sin(k*math.pi/36)),2,1)for k in range(37)]+[(9+7*k,113,1,2)for k in range(32)])
+art('ring',44,44,[(round(22+19*math.sin(k*math.pi/12)),round(22-19*math.cos(k*math.pi/12)),1,1)for k in range(24)])
+print('enum {'+','.join('I'+a[0] for a in ids)+'};static Art art[]={',file=f)
+for n,w,h,l in ids:print('{%d,%d,%d,pic_%s},'%(w,h,l,n),file=f)
+print('};',file=f)
+print(sum(a[3]for a in ids))

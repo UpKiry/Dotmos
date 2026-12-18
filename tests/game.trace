@@ -1,0 +1,37 @@
+frame 0
+event 4 2 0
+frame 200
+text 七日预报
+event 4 4 0
+frame 200
+text 逐小时预报
+event 4 2 0
+frame 200
+event 4 4 0
+frame 200
+text 降水趋势
+event 4 5 0
+frame 100
+event 4 1 0
+frame 100
+text 日月时刻
+event 4 5 0
+frame 100
+event 4 4 0
+frame 100
+text 气象详情
+event 4 5 0
+frame 100
+event 4 3 0
+frame 100
+text 气象预警
+event 4 6 0
+frame 100
+text 设置
+event 4 5 0
+frame 100
+text 所在地
+event 4 6 0
+frame 100
+event 4 6 0
+frame 100

@@ -1,0 +1,105 @@
+{
+  "component": "dotmos",
+  "version": "1.0.1",
+  "firstOpen": "library-entry-verified",
+  "compatibility": {
+    "featureManifest": {
+      "schemaVersion": 1,
+      "runtime": "p4-bounded-runtime-v4",
+      "features": [
+        {
+          "id": "wasm",
+          "label": "设备 WASM 程序",
+          "paths": [
+            "device"
+          ],
+          "requires": {
+            "widgetWasm": "hachi-wasm-v1",
+            "widgetWasmNetwork": "component-network-v1",
+            "widgetWasmCanvas": "640x480-v1",
+            "widgetWasmHost": "hachi-host-v1"
+          }
+        },
+        {
+          "id": "credential-store",
+          "label": "在设备上保存和读取此组件的凭据",
+          "paths": [
+            "device"
+          ],
+          "requires": {
+            "widgetCredentialStore": "component-vault-v1"
+          }
+        }
+      ]
+    },
+    "featureStatus": [
+      {
+        "id": "wasm",
+        "paths": {
+          "device": "unconfirmed"
+        }
+      },
+      {
+        "id": "credential-store",
+        "paths": {
+          "device": "unconfirmed"
+        }
+      }
+    ],
+    "component": "dotmos",
+    "canRunAllListedFeaturesWithoutPc": true,
+    "targetAutonomy": "unconfirmed",
+    "routes": [
+      {
+        "feature": "wasm",
+        "paths": [
+          "device"
+        ]
+      },
+      {
+        "feature": "credential-store",
+        "paths": [
+          "device"
+        ]
+      }
+    ],
+    "deviceDirectChecks": {},
+    "feedProtocol": null,
+    "hostSources": [],
+    "firstUse": [],
+    "pcPermissions": null,
+    "deviceServiceAccount": false,
+    "actions": null,
+    "deviceCapabilityChecks": {
+      "widgetCredentialStore": {
+        "required": "component-vault-v1",
+        "status": "unreported"
+      },
+      "widgetWasm": {
+        "required": "hachi-wasm-v1",
+        "status": "unreported"
+      },
+      "widgetWasmCanvas": {
+        "required": "640x480-v1",
+        "status": "unreported"
+      },
+      "widgetWasmHost": {
+        "required": "hachi-host-v1",
+        "status": "unreported"
+      },
+      "widgetWasmNetwork": {
+        "required": "component-network-v1",
+        "status": "unreported"
+      }
+    },
+    "installBlocked": null
+  },
+  "firstData": {
+    "component": "dotmos",
+    "previewGrant": null,
+    "hostSnapshot": null,
+    "bindings": [],
+    "activeComponent": "unobserved",
+    "sourceReceipt": null
+  }
+}
