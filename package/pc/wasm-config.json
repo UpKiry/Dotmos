@@ -1,1 +1,14 @@
-{"engine":"p4-wasm-config-v1","title":"Dotmos 所在地","note":"仅中国境内。可粘贴 Dotmos 定位助手复制的配置，或手动输入。填写地区名称和纬度、经度，例如 郑州金水区,34.8000,113.6700 。坐标将发送给 Open-Meteo 获取天气。","fields":[{"id":"position","slot":0,"type":"text","label":"地区,纬度,经度","maxBytes":80}]}
+{
+  "engine":"p4-wasm-config-v1",
+  "title":"Dotmos · 所在地与显示",
+  "note":"IP 仅估算城市，需在设备确认。按地区请填市和区县，按坐标请同时填纬度和经度。IP 查询使用 ipwho.is，天气坐标发送至 Open-Meteo。仅限中国境内。",
+  "fields":[
+    {"id":"method","slot":4,"type":"select","label":"定位方式","options":[{"value":"ip","label":"自动定位（公网 IP）"},{"value":"name","label":"地区名称"},{"value":"coords","label":"精确坐标"}]},
+    {"id":"position","slot":0,"type":"text","label":"所在地区","placeholder":"郑州市中原区","maxBytes":80},
+    {"id":"latitude","slot":5,"type":"text","label":"纬度 N","placeholder":"34.8000","maxBytes":16},
+    {"id":"longitude","slot":6,"type":"text","label":"经度 E","placeholder":"113.6700","maxBytes":16},
+    {"id":"theme","slot":2,"type":"select","label":"外观模式","options":[{"value":"auto","label":"跟随日出日落"},{"value":"light","label":"浅色"},{"value":"dark","label":"深色"}]},
+    {"id":"display","slot":7,"type":"multi_select","label":"显示偏好（默认微动、摄氏度）","minSelect":0,"maxSelect":2,"options":[{"value":"still","label":"关闭场景微动"},{"value":"fahrenheit","label":"使用华氏度"}]},
+    {"id":"return","slot":3,"type":"select","label":"自动返回","options":[{"value":"60","label":"60 秒"},{"value":"30","label":"30 秒"},{"value":"180","label":"3 分钟"},{"value":"0","label":"关闭"}]}
+  ]
+}

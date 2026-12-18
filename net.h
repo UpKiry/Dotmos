@@ -66,36 +66,92 @@ static int submit(int i){
  s=add(s,"&timezone=Asia%2FShanghai&timeformat=unixtime");s=add(add(s,paths[i]),"\"}");
  return hachi_service_submit(msg,s-msg);
 }
-// Each 396-byte record is valid only for its own location and feed.
-typedef struct {int x,y,stamp;int values[96];} Cache;
+// Keep one versioned snapshot within a single 512-byte vault record.
+typedef struct {
+ int magic,x,y,air;
+ char label[64];
+ int values[sizeof(Weather)/4-31*8];
+ short days[7][8];
+ short hours[24][4];
+} Cache;
+_Static_assert(sizeof(Cache)<=512,"cache size");
 static Cache cache;
+static int validPoint(int y,int x){return y>=30000&&y<=540000&&x>=730000&&x<=1360000;}
 static void cacheFeed(int i,int save){
+ (void)i;
  if(save){
- cache.x=lat;cache.y=lon;cache.stamp=i==1?w.hour0:i==2?airStamp:w.stamp;
- if(i==1){for(int j=0;j<24;j++)__builtin_memcpy(cache.values+j*4,w.h+j,16);}
- else if(i==2)__builtin_memcpy(cache.values,&w.pm25,8);
- else __builtin_memcpy(cache.values,&w,sizeof(Weather)-sizeof(w.h));
- hachi_credential_write(i+1,&cache,sizeof(cache));
- }else if(hachi_credential_read(i+1,&cache,sizeof(cache))==sizeof(cache)&&cache.x==lat&&cache.y==lon&&cache.stamp>0){
- if(i==1){w.hour0=cache.stamp;for(int j=0;j<24;j++)__builtin_memcpy(w.h+j,cache.values+j*4,16);}
- else if(i==2){airStamp=cache.stamp;__builtin_memcpy(&w.pm25,cache.values,8);}
- else {__builtin_memcpy(&w,cache.values,sizeof(Weather)-sizeof(w.h));w.hour0=0;w.pm25=w.pm10=NA;}
+ cache.magic=0x444d5303;cache.x=lat;cache.y=lon;cache.air=airStamp;
+ add(cache.label,place);
+ __builtin_memcpy(cache.values,&w,sizeof(cache.values));
+ for(int j=0;j<7;j++){
+  Day*d=&w.d[j];short*q=cache.days[j];
+  q[0]=d->code;q[1]=d->pop;q[2]=d->lo;q[3]=d->hi;q[4]=d->sunrise;q[5]=d->sunset;
+ }
+ for(int j=0;j<24;j++){
+  Day*d=&w.h[j];short*q=cache.hours[j];
+  q[0]=d->temp;q[1]=d->code;q[2]=d->pop;q[3]=d->rain;
+ }
+ hachi_credential_write(1,&cache,sizeof(cache));
+ }else if(hachi_credential_read(1,&cache,sizeof(cache))==sizeof(cache)&&cache.magic==0x444d5303&&
+           ((!lat&&validPoint(cache.y,cache.x))||(cache.x==lat&&cache.y==lon))){
+ if(!lat){lat=cache.y;lon=cache.x;cache.label[63]=0;add(place,cache.label);}
+ airStamp=cache.air;__builtin_memcpy(&w,cache.values,sizeof(cache.values));
+ for(int j=0;j<7;j++){
+  Day*d=&w.d[j];short*q=cache.days[j];
+  d->code=q[0];d->pop=q[1];d->lo=q[2];d->hi=q[3];d->sunrise=q[4];d->sunset=q[5];
+ }
+ for(int j=0;j<24;j++){
+  Day*d=&w.h[j];short*q=cache.hours[j];
+  d->temp=q[0];d->code=q[1];d->pop=q[2];d->rain=q[3];
+ }
  }}
+enum {IP_IDLE,IP_PENDING,IP_BUSY,IP_FOUND,IP_FAILED,IP_ABROAD};
+static int ipState,ipLat,ipLon;
+static char ipCity[64];
+static int prefix(const char*s,const char*k){
+ int n=0;while(k[n]&&s[n]==k[n])n++;return k[n]?0:n;
+}
+static int equal(const char*a,const char*b){int n=prefix(a,b);return !b[0]?!a[0]:n&&!a[n];}
+
+static void finishIP(int ok){
+ req=0;ipState=IP_FAILED;
+ if(!ok||!prefix(field(body,"success"),"true"))return;
+ const char*cc=field(body,"country_code");
+ if(!prefix(cc,"\"CN\"")&&!prefix(cc,"\"HK\"")&&!prefix(cc,"\"MO\"")&&!prefix(cc,"\"TW\"")){ipState=IP_ABROAD;return;}
+ const char*y=field(body,"latitude"),*x=field(body,"longitude");
+ ipLat=decimal(&y,10000);ipLon=decimal(&x,10000);
+ if(!validPoint(ipLat,ipLon))return;
+ const char*c=field(body,"city");if(*c++!='"')return;
+ int i=0;while(*c&&*c!='"'&&i<42){
+ if(*c==','||*c=='\\'||(unsigned char)*c<32)return;
+ ipCity[i++]=*c++;
+ }
+ if(*c!='"'||!i)return;
+ ipCity[i]=0;ipState=IP_FOUND;
+}
 static void finishFeed(int ok){
+ if(kind==3){finishIP(ok);return;}
  if(!kind)offline=!ok;
  if(ok){failed[kind]=0;due[kind]=elapsed+(kind?3600000:900000);if(kind==1&&now>0)due[1]=elapsed+(60-now%60)*60000;cacheFeed(kind,1);}
  else {if(failed[kind]<5)failed[kind]++;due[kind]=elapsed+(15000<<failed[kind]);}
  req=0;
 }
 static void network(void){
- if(!lat||elapsed<pollAt)return;
+ if((!lat&&ipState!=IP_PENDING&&ipState!=IP_BUSY)||elapsed<pollAt)return;
  pollAt=elapsed+250;
  int n=hachi_service_poll(evt,512);
  if(n>0&&n<=512){
  evt[n]=0;int id=integer(evt,"request"),h=integer(evt,"handle"),size=integer(evt,"bytes");
  int ok=req>0&&id==req&&integer(evt,"status")==200&&size>0&&size<=4096&&hachi_service_read(h,0,body,size)==size;
  if(h>=0)hachi_service_release(h);
- if(req>0&&id==req){if(ok)body[size]=0;finishFeed(ok&&parseFeed(kind));}return;}
+ if(req>0&&id==req){if(ok)body[size]=0;finishFeed(ok&&(kind==3||parseFeed(kind)));}return;}
  if(req){if(elapsed-started>45000)finishFeed(0);return;}
+ if(ipState==IP_PENDING){
+ static const char query[]="{\"op\":\"http\",\"origin\":\"https://ipwho.is\",\"method\":\"GET\",\"path\":\"/?lang=zh-CN&fields=success,country_code,city,region,latitude,longitude\"}";
+ kind=3;ipState=IP_BUSY;started=elapsed;req=hachi_service_submit(query,sizeof(query)-1);
+ if(req<=0)finishIP(0);
+ return;
+ }
+ if(!lat)return;
  for(int i=0;i<3;i++)if(elapsed>=due[i]){started=elapsed;kind=i;req=submit(i);if(req<=0)finishFeed(0);return;}
 }

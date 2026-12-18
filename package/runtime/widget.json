@@ -1,1 +1,43 @@
-{"schema_version":1,"engine":"p4-bounded-runtime-v4","states":["ready"],"initial_state":"ready","vars":{},"transitions":[],"tick":[],"dashboard":{"title":"Dotmos","headline":"点阵气象站","footer":"选择所在地查看天气","visualStyle":"clean","visualPalette":"ocean","visualLayout":"tool"},"hachiCredentials":"component-vault-v1","hachiNetwork":{"profile":"component-network-v1","https":[{"origin":"https://api.open-meteo.com","methods":["GET"]},{"origin":"https://air-quality-api.open-meteo.com","methods":["GET"]}]}}
+{
+  "schema_version": 1,
+  "engine": "p4-bounded-runtime-v4",
+  "states": [
+    "ready"
+  ],
+  "initial_state": "ready",
+  "vars": {},
+  "transitions": [],
+  "tick": [],
+  "dashboard": {
+    "title": "Dotmos",
+    "headline": "点阵气象站",
+    "footer": "选择所在地查看天气",
+    "visualStyle": "clean",
+    "visualPalette": "ocean",
+    "visualLayout": "tool"
+  },
+  "hachiCredentials": "component-vault-v1",
+  "hachiNetwork": {
+    "profile": "component-network-v1",
+    "https": [
+      {
+        "origin": "https://api.open-meteo.com",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "origin": "https://air-quality-api.open-meteo.com",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "origin": "https://ipwho.is",
+        "methods": [
+          "GET"
+        ]
+      }
+    ]
+  }
+}

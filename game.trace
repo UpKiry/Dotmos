@@ -1,4 +1,5 @@
 frame 0
+text IP 定位
 input button.sw1.short_press
 frame 100
 input button.sw1.short_press

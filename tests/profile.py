@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as t:
  code+='default:break;}}else network();'
  app=app.replace('network();',code).replace('#include "',f'#include "{root}/')
  (p/'probe.c').write_text(app)
- trace='clock 1797605100000 480\nframe 0\ninput button.sw1.short_press\ninput button.sw1.short_press\nframe 300\nframe 300\nframe 300\ntext 多云\n'+ '\n'.join((root/'game.trace').read_text().splitlines()[5:])+'\n'
+ trace='clock 1797605100000 480\nframe 0\ninput button.sw1.short_press\ninput button.sw1.short_press\nframe 300\nframe 300\nframe 300\ntext 多云\n'+ '\n'.join((root/'game.trace').read_text().splitlines()[6:])+'\n'
  (p/'game.trace').write_text(trace)
  run([pet,'build',p/'probe.c',root/'package',p/'probe.hachiapp'],check=True)
  run([pet,'profile-wasm',p/'probe.hachiapp','--trace',p/'game.trace'],check=True)

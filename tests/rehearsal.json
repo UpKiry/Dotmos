@@ -1,6 +1,6 @@
 {
   "component": "dotmos",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "firstOpen": "library-entry-verified",
   "compatibility": {
     "featureManifest": {
@@ -103,7 +103,7 @@
     "sourceReceipt": null
   },
   "upgrade": {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "firstData": {
       "component": "dotmos",
       "previewGrant": null,

@@ -68,6 +68,8 @@ static void symbol(int x,int y,int code,int big){
     if(k==6)for(int n=0;n<6;n++)dot(x+(2-n%3)*s/2,y+(4+n)*s,r,accent);
 }
 static void largeTemp(int value){
+    value=tempValue(value);
+    if(value>=100){num(35,158,48,fg,value,"");pic(Idegree5,143,140,fg,fg);txt(152,151,32,fg,"F");return;}
     static const unsigned char font[][9]={
         {62,99,99,99,99,99,99,99,62},{12,28,60,12,12,12,12,12,63},
         {62,99,3,3,14,56,96,96,127},{126,3,3,3,62,3,3,3,126},
@@ -86,7 +88,7 @@ static void largeTemp(int value){
         }
         x+=112;
     }
-    pic(Idegree5,x+4,103,fg,fg);txt(x+13,113,32,fg,"C");
+    pic(Idegree5,x+4,103,fg,fg);txt(x+13,113,32,fg,fahrenheit?"F":"C");
 }
 static const char*airgrade(int a){
     return a<0?"":a<=50?"优":a<=100?"良":a<=150?"轻度":a<=200?"中度":a<=300?"重度":"严重";
@@ -122,7 +124,7 @@ static void mainWeather(void){
     else if(w.d[1].hi!=NA&&w.d[0].hi!=NA&&w.d[0].hi-w.d[1].hi>=8)notice("明日明显降温",HACHI_RIGHT);
     else if(w.d[0].hi>=35)notice("今日高温",HACHI_DOWN);
     else if(w.wind>=39)notice("当前风力较强",HACHI_DOWN);
-    else if(w.d[0].lo!=NA&&w.d[0].lo<=-5)notice("今日最低温不高于零下 5 度",HACHI_RIGHT);
+    else if(w.d[0].lo!=NA&&w.d[0].lo<=-5)notice("今日气温偏低",HACHI_RIGHT);
     else if(w.uv>=8)notice("紫外线很强",HACHI_DOWN);
     else homeNav();
 }

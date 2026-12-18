@@ -5,7 +5,8 @@ typedef struct {int temp,code,feel,wind,dir,hum,pressure,vis,uv,aqi,pm25,pm10,st
 static Weather w;
 static int now,lat,lon,page,sel,theme,motion,elapsed,age,offline; // local epoch minutes UTC+8, coords 1e-4 deg, elapsed total ms, age page ms
 static char place[64];
-enum {HOME,WEEK,HOUR,RAIN,DETAIL,ALERT,ASTRO,SETTINGS,LOCATION};
+enum {HOME,WEEK,HOUR,RAIN,DETAIL,ALERT,ASTRO,SETTINGS,LOCATION,IPLOC};
+static int fahrenheit;
 static int fg,bg,red,sub,line;
 static void txt(int x,int y,int size,int color,const char*s); // left, vertically CENTERED
 static void num(int x,int y,int size,int color,int value,const char*suffix); // left, NA shows --

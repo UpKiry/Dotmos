@@ -1,1 +1,1 @@
-{"id":"dotmos","name":"Dotmos","version":"1.0.2","kind":"tool","description":"点阵气象站 · 个人非商业使用。设置中国境内所在地后独立联网查看天气、七日趋势与日月历法。位置坐标发送给 Open-Meteo，天气与颗粒物为模型数据。免密钥版无预警、中国 AQI 或分钟降水。数据来源 Open-Meteo.com、CAMS，CC BY 4.0。"}
+{"id":"dotmos","name":"Dotmos","version":"1.1.0","kind":"tool","description":"点阵气象站 · 个人非商业使用。设置中国境内所在地后独立联网查看天气、七日趋势与日月历法。可用 ipwho.is 估算出口城市，确认后位置坐标发送给 Open-Meteo，天气与颗粒物为模型数据。免密钥版无预警、中国 AQI 或分钟降水。数据来源 Open-Meteo.com、CAMS，CC BY 4.0。"}

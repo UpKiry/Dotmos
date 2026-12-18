@@ -13,7 +13,7 @@ detail 8
 settings 5
 location 5
 offline 29
-peak 91 cache [ 35, 396, 396, 396 ]
+peak 91 cache [ 18, 444, <2 empty items>, 6, 7, 8 ]
 day 68
 dusk 67
 dawn 67
@@ -22,3 +22,10 @@ storm 52
 snow 39
 fog 62
 weather peak 98
+ip 5
+refine 5
+foreign 4
+ipfailed 4
+named 61
+IP, correction, cancellation, settings and coordinate validation OK
+1.0.2 offline vault migration OK
