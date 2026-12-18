@@ -78,11 +78,11 @@ static void astroUI(void){
   int target=t<sr?sr:(t<ss?ss:(j<6&&w.d[j+1].sunrise>0?w.d[j+1].sunrise+1440:NA));
   if(target!=NA){txt(78,316,20,sub,target==ss&&t>=sr?"距日落":"距日出");hm(161,316,21,sub,target-t);}
  }else txt(145,177,28,fg,"--");
- int co=aCos(aPhase);
- moonDisk((aPhase+2250)/4500%8,473,150,fg);
+ int idx=(aPhase+2250)/4500%8;
+ moonDisk(aPhase,473,150,fg);
  static const char*const phase[]={"新月","娥眉月","上弦月","盈凸月","满月","亏凸月","下弦月","残月"};
- txt(350,316,19,sub,phase[(aPhase+2250)/4500%8]);
- txt(431,316,19,sub,"照明约");num(500,316,20,sub,(10100-co)/200,"%");
+ txt(350,316,19,sub,phase[idx]);
+ txt(431,316,19,sub,"照明约");num(500,316,20,sub,moonIllum[moonDeg(aPhase)],"%");
  int ev[4]={sr,ss,aRise,aSet};
  for(int k=0;k<4;k++){
   int x=32+156*k;

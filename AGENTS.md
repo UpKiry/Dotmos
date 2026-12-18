@@ -1,6 +1,6 @@
 # Dotmos 开发交接
 
-你正在维护一个已有用户安装的 PetUI 气象站。用中文与用户沟通。当前随仓库交付的基线是 1.3.0。开始前先读 [README](README.md)，按需查 [开发手册](docs/DEVELOPMENT.md) 和 [架构与数据契约](docs/ARCHITECTURE.md)。无需读取原聊天或用户机器上的历史记忆。
+你正在维护一个已有用户安装的 PetUI 气象站。用中文与用户沟通。当前随仓库交付的基线是 1.3.1。开始前先读 [README](README.md)，按需查 [开发手册](docs/DEVELOPMENT.md) 和 [架构与数据契约](docs/ARCHITECTURE.md)。无需读取原聊天或用户机器上的历史记忆。
 
 ## 从这里开始
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | 导航、切页、全局颜色与设置 | app.c、package/buttons.json | game.trace、make screens |
 | 点阵、天气图与曲线 | src/ui.h、src/sprites.h、tools/art.py | make art、make check、make screens |
-| 日期、节气、月相 | src/astro.h | 跨日、月界、2024 至 2040 年边界 |
+| 日期、节气、月相 | src/astro.h、tests/moon.mjs | 跨日、月界、2024 至 2040 年边界、图数一致性 |
 | 所在地与电脑配置 | src/config.h、package/pc/wasm-config.json | tests/run.mjs、make migration |
 | HTTPS、缓存、字段单位 | src/net.h、src/model.h、package/runtime/widget.json | tests/fixtures、make check、make migration |
 
@@ -28,4 +28,9 @@
 
 ## 交付前
 
-跑 `make check`，涉及存储时追加 `make migration`。涉及显示时跑 `make screens` 并人工查看相关页面。检查 `git diff --check`。分别说明本地校验、模拟回放、本地库发布、设备同步、真机结果。当前最值得补的是 1.3.0 在目标板上的手动配置读取、清空位置、AQI 显示与缺测提示、断电恢复和旧配置升级证据。用户没有要求发布时不要自动更改本地组件库。
+跑 `make check`，涉及存储时追加 `make migration`。涉及显示时跑 `make screens` 并人工查看相关页面。检查 `git diff --check`。分别说明本地校验、模拟回放、本地库发布、设备同步、真机结果。当前最值得补的是目标板上的手动配置读取、清空位置、AQI 显示与缺测提示、断电恢复和旧配置升级证据。
+
+## 版本与交付
+
+- 小修补完成后递增修订号（如 1.3.0 → 1.3.1）；增补核心功能等完成后递增次版本号（如 1.3.x → 1.4.0）。先选定并写入 `package/component.json`，更新对应版本说明与相关运行截图。
+- 每次完成并通过检查后，先提交改动，再运行 `petui publish build/Dotmos.hachiapp` 发布到用户本地组件库，最后交由用户测试。未获要求不要发布到社区；根目录 `Dotmos.hachiapp` 保持与已发布版本一致。

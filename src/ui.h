@@ -33,7 +33,8 @@ static void symbol(int x,int y,int code,int big){
         int moon=big && theme==3;
         int horizon=big&&(theme==0||theme==2);
         if(horizon)y+=16;
-        int phase=moon&&now>0?((now-15786854)%42524+42524+2658)%42524*8/42524:2;
+        int phase=9000;
+        if(moon&&now>0)aAltitude(now,&phase);
         if(moon)moonDisk(phase,x,y,ink);else pic(Isun0+horizon,x,y,accent,line);
         if(horizon){
             hachi_rect(x-110,y+14,220,2,ink);

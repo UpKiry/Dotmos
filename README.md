@@ -1,4 +1,4 @@
-# Dotmos 1.3.0 · 免密钥版
+# Dotmos 1.3.1 · 免密钥版
 
 [安装包](Dotmos.hachiapp) · [主屏](docs/screens/home.png) · [七日](docs/screens/week.png) · [逐小时](docs/screens/hour.png) · [日月](docs/screens/astro.png)
 
@@ -31,7 +31,7 @@ make screens     # macOS 桌面重放图，写入 build/screens/
 - [Open-Meteo 免费条款](https://open-meteo.com/en/terms)允许非商业用途，低于每天 10000、每小时 5000、每分钟 600 次。实况与七日合并每 15 分钟一次，逐小时和空气质量每小时请求，持续运行约 144 次 HTTP 请求/日，另有手动刷新与失败重试。请求次数不等同于服务商加权计量。无可用性保证。组件只声明 `api.open-meteo.com` 与 `air-quality-api.open-meteo.com` 两个 HTTPS 源。
 - [预报](https://open-meteo.com/en/docs)和[空气质量](https://open-meteo.com/en/docs/air-quality-api)来自 Open-Meteo 与 CAMS 模型，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 做取整、汇总和可视化。经纬度通过 HTTPS 发送至 api.open-meteo.com 和 air-quality-api.open-meteo.com。今日降水为小时降水概率最大值，降水量为毫米，PM2.5、PM10 为微克/立方米。空气接口提供 PM2.5、PM10、O₃、NO₂、SO₂、CO 六项 1 小时平均浓度，AQI 在设备上按 [HJ 633—2026](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/jcffbz/202602/t20260225_1144441.shtml) 实时报口径（IAQI 向上进位取整）估算，是模型浓度估算值，不是官方监测站点数据；缺测项按标准用其余污染物计算，全部缺测显示 `--`。没有当地预警或分钟级降水，天气预警请继续以当地发布为准。
 - [和风天气](https://dev.qweather.com/docs/configuration/api-host/)使用每个账号专属域名，PetUI 要求打包时声明固定源，暂未接入。[彩云预警](https://docs.caiyunapp.com/weather-api/v2/v2.6/5-alert.html)不在免费赠送范围。
-- 农历与节气表依据 [lunar_python](https://github.com/6tail/lunar-python)，支持 2024–2040 年。日出日落使用天气源，月相、月出月落为近似计算，月球按八个阶段绘制。组件不内置行政区划数据，不请求 IP 定位服务。
+- 农历与节气表依据 [lunar_python](https://github.com/6tail/lunar-python)，支持 2024–2040 年。日出日落使用天气源，月相、月出月落为近似计算；月面按 1° 相位档绘制，照明百分比与点阵亮区同源。组件不内置行政区划数据，不请求 IP 定位服务。
 
 ## Pet Manager 原生配置
 
@@ -44,4 +44,4 @@ make screens     # macOS 桌面重放图，写入 build/screens/
 
 ## 验证范围
 
-[运行截图](docs/screens/)来自已编译模块的桌面回放，混用公开样本与合成场景。桌面字体和真实设备可能存在差异。1.3.0 的本地构建、安装预演、AQI 回放、空位置与无效配置提示、手动坐标校验、旧配置迁移和跨版本缓存测试通过；设备端实际联网、AQI 显示、双端配置、清除位置与断电恢复仍需真机复核。
+[运行截图](docs/screens/)来自已编译模块的桌面回放，混用公开样本与合成场景。桌面字体和真实设备可能存在差异。1.3.1 的本地构建、安装预演、月相 360 档与图数一致性回放通过；1.3.0 已有的 AQI、空位置与无效配置提示、手动坐标校验、旧配置迁移和跨版本缓存测试继续通过。设备端实际联网、AQI 显示、双端配置、清除位置与断电恢复仍需真机逐项复核。

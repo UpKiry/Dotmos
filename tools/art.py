@@ -61,16 +61,36 @@ for k in range(1,7):
 art('cloud',179,110,[(89+x*10,68+y*10,4 if y<2 else 3,1)for x in range(-8,9)for y in range(-6,4)if (x+5)**2+y*y<=9 or (x-1)**2+(y+2)**2<=19 or (x-5)**2+y*y<=9 or (0<=y<=3 and abs(x)<=5)])
 for j in range(2):
  art('sun%d'%j,170,170,[(85+x*6,85+y*6,3 if x+y<1 else 2 if x+y<11 else 1,1)for x in range(-13,14)for y in range(-13,14)if x*x+y*y<=175 and (not j or y<2)])
-# One disk for all eight phases. Each palette slot represents a lighting mask.
-masks=[]
-a=[]
-for y in range(-10,11):
- for x in range(-10,11):
-  if x*x+y*y<=101:
-   bits=sum(1<<j for j in range(8) if (x if j<=4 else -x)>math.cos(j*math.pi/4)*math.sqrt(101-y*y))
-   if bits not in masks:masks.append(bits)
-   a.append((64+x*6,64+y*6,2,1+masks.index(bits)))
-print("static const unsigned char moonMasks[]={"+",".join(map(str,masks))+"};",file=f)
+# Symmetric 20x20 dot grid. Each point is lit for a contiguous 180-degree
+# interval around full moon, so one starting degree represents a whole class.
+moon=[]
+for yi in range(-19,20,2):
+ y=yi/2
+ for xi in range(-19,20,2):
+  x=xi/2
+  if x*x+y*y>101:continue
+  R=math.sqrt(101-y*y)
+  lit=[]
+  for j in range(360):
+   if j==0:on=False
+   elif j<180:on=x/R>math.cos(math.radians(j))+1e-12
+   elif j==180:on=True
+   else:on=x/R<-math.cos(math.radians(j))-1e-12
+   if on:lit.append(j)
+  assert len(lit)==180 and lit==list(range(lit[0],lit[0]+180)),(x,y,lit[:3])
+  moon.append((x,y,lit[0]))
+assert len(moon)==316
+starts=sorted(set(s for _,_,s in moon))
+assert len(starts)==100 and starts[-1]<=255
+a=[(64+int(x*6),64+int(y*6),2,1+starts.index(s)) for x,y,s in moon]
+counts=[sum(1 for _,_,s in moon if s<=d<s+180) for d in range(360)]
+illum=[(n*100+len(moon)//2)//len(moon) for n in counts]
+assert illum[0]==0 and illum[90]==50 and illum[180]==100 and illum[270]==50
+assert all(illum[d]==illum[360-d] for d in range(1,360))
+for d,n in enumerate(counts):
+ assert abs(n*100/len(moon)-(1-math.cos(math.radians(d)))*50)<=2,(d,n)
+print("static const unsigned char moonStarts[]={"+",".join(map(str,starts))+"};",file=f)
+print("static const unsigned char moonIllum[]={"+",".join(map(str,illum))+"};",file=f)
 art('moon',129,129,a)
 art('arc',242,120,[(round(121-115*math.cos(k*math.pi/36)),round(113-108*math.sin(k*math.pi/36)),2,1)for k in range(37)]+[(9+7*k,113,1,2)for k in range(32)])
 art('ring',44,44,[(round(22+19*math.sin(k*math.pi/12)),round(22-19*math.cos(k*math.pi/12)),1,1)for k in range(24)])

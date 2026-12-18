@@ -9,7 +9,14 @@ static void pic(int i,int x,int y,int c,int d){
  paint(i,0,c);if(art[i].b[0]>2)paint(i,1,d);drawArt(i,x,y);
 }
 
-static void moonDisk(int phase,int x,int y,int bright){
- for(unsigned i=0;i<sizeof(moonMasks);++i)paint(Imoon,i,(moonMasks[i]&(1<<phase))?bright:line);
+static int moonDeg(int angle){
+ int d=((angle+50)/100)%360;return d<0?d+360:d;
+}
+static void moonDisk(int angle,int x,int y,int bright){
+ int deg=moonDeg(angle);
+ for(unsigned i=0;i<sizeof(moonStarts);++i){
+  int off=deg-moonStarts[i];if(off<0)off+=360;
+  paint(Imoon,i,off<180?bright:line);
+ }
  drawArt(Imoon,x,y);
 }

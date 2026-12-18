@@ -41,6 +41,7 @@ verify: build
 
 test: build
 	$(NODE) tests/run.mjs $(PKG) > $(REPORT)/result.log
+	$(NODE) tests/moon.mjs $(PKG) >> $(REPORT)/result.log
 	@tail -1 $(REPORT)/result.log
 
 # Works without Pet Manager. Tests only the tracked release.
