@@ -31,12 +31,6 @@
         "methods": [
           "GET"
         ]
-      },
-      {
-        "origin": "https://ipwho.is",
-        "methods": [
-          "GET"
-        ]
       }
     ]
   }

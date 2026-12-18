@@ -43,18 +43,17 @@ static void buttons(const char*a,const char*b){
  rule(417);hint(28,HACHI_A,a);hint(510,HACHI_B,b);
 }
 static void homeNav(void){
- rule(417);hint(28,HACHI_LEFT,"日月");hint(198,HACHI_UP,"预警");
- hint(368,HACHI_DOWN,"详情");hint(539,HACHI_RIGHT,"预报");
+ rule(417);hint(84,HACHI_LEFT,"日月");hint(279,HACHI_DOWN,"详情");
+ hint(477,HACHI_RIGHT,"预报");
 }
 static void forecastNav(void){
  rule(417);
  if(page==HOUR){
-  hint(28,HACHI_LEFT,"前一小时");hint(195,HACHI_UP,"七日");
-  hint(354,HACHI_DOWN,"降水");hint(499,HACHI_RIGHT,"后一小时");
+  hint(56,HACHI_A,"主页");hint(191,HACHI_LEFT,"前一小时");
+  hint(337,HACHI_RIGHT,"后一小时");hint(503,HACHI_UP,"七日");
  }else{
   hint(28,HACHI_A,"主页");
-  hint(235,HACHI_UP,page==WEEK?"降水":"逐小时");
-  hint(518,HACHI_DOWN,page==WEEK?"逐小时":"七日");
+  hint(518,HACHI_DOWN,"逐小时");
  }
 }
 static void notice(const char*s,int key){
@@ -66,7 +65,6 @@ static void badge(void){}
 
 #include "src/astro.h"
 #include "src/ui.h"
-#include "src/location.h"
 #include "src/config.h"
 void hachi_init(void){
  hachi_canvas640();emptyWeather();mode=hachi_load(0,0);motion=hachi_load(1,1);timeout=hachi_load(2,60);
@@ -77,62 +75,54 @@ static void settings(void){
  if(info){
  txt(32,115,23,fg,"Open-Meteo  /  CAMS");txt(32,164,19,sub,"个人非商业使用 / CC BY 4.0");
  txt(32,215,19,sub,"实况和趋势为模型数据，颗粒物为预估值。");
- txt(32,265,19,sub,"经纬度会发送给天气服务。");
- txt(32,315,19,sub,"免密钥版无预警、分钟降水和中国 AQI。");
- txt(32,368,20,fg,configError?"请检查所在地配置":offline?"当前无法访问天气服务":w.stamp?"天气数据已接收":"等待数据");
+ txt(32,265,19,sub,"电脑端组件详情填写地区与经纬度。");
+ txt(32,315,19,sub,"预警与分钟级降水未接入；AQI 按国标由模型浓度估算。");
+ txt(32,368,20,fg,configError?"所在地配置无效":!lat?"未设置所在地":offline?"当前无法访问天气服务":w.stamp?"天气数据已接收":"等待数据");
+ if(airPartial)txt(32,400,18,sub,"部分空气污染物缺测，AQI 由其余项估算");
  rule(417);hint(28,HACHI_B,"返回");return;}
- const char*titles[]={"所在地","IP 定位","外观模式","场景微动","自动返回","立即刷新","数据状态"};
- const char*values[]={lat?place:"选择地区","重新识别",mode==0?"自动":mode==1?"浅色":"深色",motion?"开启":"关闭",timeout==60?"60 秒":timeout==30?"30 秒":timeout==180?"3 分钟":"关闭",elapsed<refreshAt?"已请求":"重新获取",configError?"配置异常":offline?"连接失败":w.stamp?"已获取":"等待数据"};
- for(int j=0;j<7;j++){
- int y=94+j*49,c=j==sel?red:sub;
+ const char*titles[]={"外观模式","场景微动","自动返回","立即刷新","数据状态"};
+ const char*values[]={mode==0?"自动":mode==1?"浅色":"深色",motion?"开启":"关闭",timeout==60?"60 秒":timeout==30?"30 秒":timeout==180?"3 分钟":"关闭",!lat?"未设置":elapsed<refreshAt?"已请求":"重新获取",configError?"所在地配置无效":!lat?"未设置所在地":offline?"连接失败":w.stamp?"已获取":"等待数据"};
+ for(int j=0;j<5;j++){
+ int y=112+j*59,c=j==sel?red:sub;
  if(sel==j)hachi_rect(28,y-20,4,40,red);
  txt(45,y,21,fg,titles[j]);txt(315,y,len(values[j])>36?15:20,c,values[j]);txt(586,y,22,c,">");}
  buttons("确认","返回");
 }
 void hachi_event(int type,int k,int b){
  (void)b;if(type!=HACHI_KEY_DOWN||k<1||k>6)return;idle=0;
- if(page==IPLOC){
-  if(k==HACHI_DOWN&&ipState==IP_FOUND){refineCity();return;}
-  if(k==HACHI_B){cancelIP();go(HOME);}
-  else if(k==HACHI_A&&ipState==IP_FOUND){
-   lat=ipLat;lon=ipLon;add(place,ipCity);cancelIP();saveLocation();go(HOME);
-  }else if(k==HACHI_A){cancelIP();go(LOCATION);}
-  return;
- }
- if(page==LOCATION){int r=locationKey(k);if(r==1){saveLocation();go(HOME);}if(r<0)go(SETTINGS);return;}
  if(page==SETTINGS){
  if(info){info=0;return;}
  if(k==6){go(HOME);return;}
- if(k==3||k==4){sel=(sel+(k==3?6:1))%7;return;}
+ if(k==3||k==4){sel=(sel+(k==3?4:1))%5;return;}
  int d=k==1?-1:1;
- if(sel==0)go(LOCATION);
- else if(sel==1)openIP();
- else if(sel==2){mode=(mode+3+d)%3;hachi_save(0,mode);putField(2,mode==1?"light":mode==2?"dark":"auto");}
- else if(sel==3){motion=!motion;hachi_save(1,motion);putField(7,motion?(fahrenheit?"fahrenheit":""):(fahrenheit?"still,fahrenheit":"still"));}
- else if(sel==4){timeout=d>0?(timeout==60?180:timeout==180?0:timeout==0?30:60):(timeout==60?30:timeout==30?0:timeout==0?180:60);hachi_save(2,timeout);putField(3,timeout==60?"60":timeout==30?"30":timeout==180?"180":"0");}
- else if(sel==5){if(!lat)go(LOCATION);else if(elapsed>=refreshAt){refreshAt=elapsed+60000;for(int i=0;i<3;i++)due[i]=0;go(HOME);}}
+ if(sel==0){mode=(mode+3+d)%3;hachi_save(0,mode);putField(2,mode==1?"light":mode==2?"dark":"auto");}
+ else if(sel==1){motion=!motion;hachi_save(1,motion);putField(7,motion?(fahrenheit?"fahrenheit":""):(fahrenheit?"still,fahrenheit":"still"));}
+ else if(sel==2){timeout=d>0?(timeout==60?180:timeout==180?0:timeout==0?30:60):(timeout==60?30:timeout==30?0:timeout==0?180:60);hachi_save(2,timeout);putField(3,timeout==60?"60":timeout==30?"30":timeout==180?"180":"0");}
+ else if(sel==3){if(lat&&elapsed>=refreshAt){refreshAt=elapsed+60000;for(int i=0;i<3;i++)due[i]=0;go(HOME);}}
  else info=1;
  return;}
  if(k==6){go(SETTINGS);return;}
- if(k==5){go(page==HOME&&!lat?LOCATION:HOME);return;}
- if(page==HOME&&!lat){go(LOCATION);return;}
- if(page==HOME){go(k==1?ASTRO:k==2?WEEK:k==3?ALERT:DETAIL);return;}
+ if(page==HOME&&!lat)return;
+ if(k==5){go(HOME);return;}
+ if(page==HOME){if(k==1)go(ASTRO);else if(k==2)go(WEEK);else if(k==4)go(DETAIL);return;}
  if(page==HOUR&&k<=2){sel=(sel+(k==1?23:1))%24;return;}
- if(page>=WEEK&&page<=RAIN&&(k==3||k==4)){go(WEEK+(page-WEEK+(k==3?2:1))%3);return;}
+ if(page==WEEK){if(k==4)go(HOUR);else if(k==1||k==2)go(HOME);return;}
+ if(page==HOUR){if(k==3)go(WEEK);return;}
  go(HOME);
 }
 void hachi_frame(int ms){
  ms&=65535;elapsed+=ms;if(age<1000)age+=ms;if(idle<200000)idle+=ms;
  if(elapsed>1500000000){elapsed=refreshAt=configAt=pollAt=0;req=0;for(int i=0;i<3;i++)due[i]=0;}
  if(idle>=timeout*1000&&timeout&&page>HOME&&page<SETTINGS)go(HOME);
- int check=elapsed>=configAt&&page!=LOCATION&&page!=IPLOC;
+ int check=elapsed>=configAt;
  if(migrate){upgradeConfig();check=1;}
  else if(check){readConfig();configAt=elapsed+5000;}
+ if(!lat&&page>HOME&&page<SETTINGS)go(HOME);
  hachi_snapshot_t tm;
  if(hachi_clock_read(0,&tm)>0)now=(int)(tm.time_ms/60000)+480;
  if(!check){network();}
  
- if(now&&airStamp&&now-airStamp>120)w.pm25=w.pm10=NA;
+ if(now&&airStamp&&now-airStamp>120){w.pm25=w.pm10=w.aqi=NA;airPartial=0;}
  if(now&&w.hour0&&now-w.hour0>=120)w.hour0=0;
  if(now&&w.day0&&now/1440!=w.day0/1440){w.day0=0;w.d[0].lo=w.d[0].hi=w.d[0].pop=w.d[0].sunrise=w.d[0].sunset=NA;if(!failed[0]&&due[0]>elapsed+60000)due[0]=elapsed+60000;}
  int t=now%1440,s=w.d[0].sunrise,e=w.d[0].sunset;
@@ -141,11 +131,8 @@ void hachi_frame(int ms){
  int pal=mode?mode==1?1:3:theme;
  int colors[][5]={{0xffe1c8,0x302129,0xc13b19,0x704c42,0xd9b49c},{0xf4f3ee,0x17181b,0xd82c1b,0x555659,0xc5c6c8},{0x342133,0xffe7cd,0xff815e,0xd3b8aa,0x665061},{0x101217,0xf3f4f6,0xff594a,0xb6b7ba,0x393b40}};
  int*c=colors[pal];bg=c[0]&0xf8fcf8;fg=c[1];red=c[2];sub=c[3];line=c[4];hachi_rect(0,0,640,480,bg);
- if(page==HOME&&!lat){header("点阵气象站","Dotmos");symbol(320,175,2,1);txt(210,308,24,fg,configError?"请检查地区配置":"请先设置所在地");txt(88,361,18,sub,"坐标将发送至 Open-Meteo，供个人非商业使用");buttons("选择地区","设置");}
- else if(page==ALERT){header("气象预警",place);txt(176,210,24,fg,"预警数据暂不可用");txt(112,267,19,sub,"免密钥版未接入当地预警，请查看手机");buttons("主页","设置");}
+ if(page==HOME&&!lat){header("点阵气象站","Dotmos");symbol(320,175,2,1);txt(200,308,24,fg,configError?"所在地配置无效":"请到电脑端设置所在地");txt(194,361,18,sub,configError?"请检查地区名称和经纬度":"组件详情填写地区名称和经纬度");rule(417);txt(28,447,19,fg,configError?"电脑端配置有误":"等待电脑端配置");hint(510,HACHI_B,"设置");}
  else if(page==SETTINGS)settings();
- else if(page==IPLOC)ipScreen();
- else if(page==LOCATION)locationUI();
  else if(page==ASTRO)astroUI();
  else weatherUI();
 }

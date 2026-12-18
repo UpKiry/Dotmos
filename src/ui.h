@@ -107,13 +107,13 @@ static void mainWeather(void){
     txt(29,248,23,fg,condition(w.code));txt(92,248,19,sub,"今日");
     num(142,248,20,fg,w.d[0].lo,"°");txt(202,248,18,sub,"~");num(225,248,20,fg,w.d[0].hi,"°");
     for(int i=0;i<4;i++){
-        int x=29+150*i,v=i==0?w.hum:i==1?w.d[0].pop:i==2?w.pm25:w.uv;
-        int ink=i==3&&v>=6?red:fg;
-        txt(x,307,19,sub,i==0?"湿度":i==1?"今日降水":i==2?"PM2.5":"紫外线");
-        num(x,349,i==2?26:32,fg,v,i<2?"%":"");
-        if(i==2&&v>=0)pic(IpmUnit,x+99,350,ink,ink);
+        int x=29+150*i,v=i==0?w.hum:i==1?w.d[0].pop:i==2?w.aqi:w.uv;
+        int ink=i==2&&v>=0?airink(v):i==3&&v>=6?red:fg;
+        txt(x,307,19,sub,i==0?"湿度":i==1?"今日降水":i==2?"空气质量":"紫外线");
+        num(x,349,32,fg,v,i<2?"%":"");
+        if(i==2&&v>=0)txt(x+68,351,18,ink,airgrade(v));
         if(i==3&&v>=0)txt(x+49,351,18,ink,uvgrade(v));
-        int count=v<0?0:15*v/(i==2?250:i==3?12:100);
+        int count=v<0?0:15*v/(i==2?100:i==3?12:100);
         for(int j=0;j<15;j++)paint(Igauge,j,j<count?ink:line);
         drawArt(Igauge,x+59,390);
     }
@@ -197,30 +197,6 @@ static void hourUI(void){
     }
     forecastNav();
 }
-static void rainUI(void){
-    header("降水趋势","未来 24 小时");
-    int peak=1,total=0,maxP=NA;
-    for(int j=0;j<24;j++){
-        Day*d=w.h+j;
-        if(d->pop>maxP)maxP=d->pop;
-        if(d->rain>peak)peak=d->rain;
-        if(d->rain<0)total=NA;else if(total>=0)total+=d->rain;
-    }
-    txt(28,106,23,fg,"预计累计降水量");rainNum(408,106,28,total);
-    txt(28,161,18,sub,"每小时最大降水量");
-    int valid=0;for(int j=0;j<24;j++)if(w.h[j].rain>=0)valid=1;
-    rainNum(408,161,18,valid?(total==0?0:peak):NA);
-    for(int n=0;n<4;n++)rule(314-n*42);
-    for(int j=0;j<24;j++){
-        int x=45+j*24,v=w.h[j].rain;
-        if(v<0)dot(x,302,2,sub);
-        if(v>0){int bars=(v*18+peak-1)/peak;pic(Ibar0+bars,x,313-7*bars/2,tint(v==peak?red:fg),line);}
-        if(j%3==0)num(x-14,337,16,sub,(w.hour0/60+j)%24,"时");
-    }
-    rule(360);
-    txt(29,389,20,sub,"最高降水概率");num(495,389,23,fg,maxP,"%");
-    forecastNav();
-}
 static void detailUI(void){
     header("气象详情",place);
     static const char*wind[]={"北风","东北风","东风","东南风","南风","西南风","西风","西北风"};
@@ -236,18 +212,17 @@ static void detailUI(void){
     if(w.uv>=0)txt(502,242,20,fg,uvgrade(w.uv));
     if(w.aqi>=0)txt(97,347,18,airink(w.aqi),airgrade(w.aqi));
     rule(279);
-    txt(30,389,16,sub,"颗粒物为模型估计值   /   暂无中国 AQI");
+    txt(30,389,16,sub,"颗粒物为模型估计值 / AQI 按国标由模型浓度估算");
     rule(417);txt(28,447,18,sub,"更新时间");hint(510,HACHI_A,"主页");
     if(w.stamp>0)hm(132,447,18,sub,w.stamp%1440);
 }
 static void weatherUI(void){
     if(page==HOME){mainWeather();return;}
-    if((page==WEEK&&w.day0<=0)||((page==HOUR||page==RAIN)&&w.hour0<=0)){
-        header(page==WEEK?"七日预报":page==HOUR?"逐小时预报":"降水趋势",place);
+    if((page==WEEK&&w.day0<=0)||(page==HOUR&&w.hour0<=0)){
+        header(page==WEEK?"七日预报":"逐小时预报",place);
         txt(213,235,23,sub,"预报数据暂不可用");forecastNav();return;
     }
     if(page==WEEK)weekUI();
     else if(page==HOUR)hourUI();
-    else if(page==RAIN)rainUI();
     else detailUI();
 }

@@ -61,7 +61,7 @@ migration: build
 	"$(PETUI)" install-rehearsal build/legacy.hachiapp --upgrade $(PKG) > $(REPORT)/upgrade.json
 
 screens: test
-	swift -module-cache-path build/swift-cache tools/render.swift home week hour rain detail astro settings location offline day dusk dawn night storm snow fog ip refine foreign ipfailed named
+	swift -module-cache-path build/swift-cache tools/render.swift home week hour detail astro settings unset invalid offline day dusk dawn night storm snow fog named aqi
 	sips -z 48 64 build/screens/home.png --out build/screens/thumb.png
 
 compare: build
