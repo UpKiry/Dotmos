@@ -70,7 +70,7 @@ static void symbol(int x,int y,int code,int big){
 }
 static void largeTemp(int value){
     value=tempValue(value);
-    if(value>=100){num(35,158,48,fg,value,"");pic(Idegree5,143,140,fg,fg);dnum(152,151,32,fg,fahrenheit?"F":"C");return;}
+    if(value>=100){num(35,158,48,fg,value,"");pic(Idegree5,143,140,fg,fg);txt(152,151,32,fg,"F");return;}
     static const unsigned char font[][9]={
         {62,99,99,99,99,99,99,99,62},{12,28,60,12,12,12,12,12,63},
         {62,99,3,3,14,56,96,96,127},{126,3,3,3,62,3,3,3,126},
@@ -89,7 +89,7 @@ static void largeTemp(int value){
         }
         x+=112;
     }
-    pic(Idegree5,x+4,103,fg,fg);dnum(x+13,113,32,fg,fahrenheit?"F":"C");
+    pic(Idegree5,x+4,103,fg,fg);txt(x+13,113,32,fg,fahrenheit?"F":"C");
 }
 static const char*airgrade(int a){
     return a<0?"":a<=50?"优":a<=100?"良":a<=150?"轻度":a<=200?"中度":a<=300?"重度":"严重";
@@ -101,7 +101,7 @@ static void mainWeather(void){
     txt(51,34,len(place)>51?16:20,fg,*place?place:"设置所在地");
     badge();
     txt(454,34,18,sub,theme==0?"清晨":theme==1?"白天":theme==2?"黄昏":"夜间");
-    if(now>0)hm(515,34,19,fg,now%1440);else txt(515,34,20,fg,"--:--");
+    if(now>0)hm(515,34,22,fg,now%1440);else txt(515,34,20,fg,"--:--");
     rule(65); rule(280);
     largeTemp(w.temp);
     symbol(478,171,w.code,1);
@@ -187,7 +187,7 @@ static void hourUI(void){
         d=w.h+i;
         int y=d->temp==NA?0:high==low?205:159+88*(high-d->temp)/(high-low);
         if(index==i)hachi_rect(x,136,1,214,line);
-        if(y&&prev)for(int k=1;k<=6;k++)dot(x-86+86*k/7,prev+(y-prev)*k/7,2,tint(sub));
+        if(y&&prev)for(int k=1;k<=10;k++)dot(x-86+86*k/11,prev+(y-prev)*k/11,2,tint(sub));
         if(y)dot(x,y,i==index?7:5,tint(c));
         num(x-19,y?y-22:204,19,c,d->temp,"°");
         prev=y;

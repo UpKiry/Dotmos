@@ -3,14 +3,13 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
-const digits=JSON.parse(fs.readFileSync('tests/font-digits.json'))
 const output='build/frames'
 fs.mkdirSync(output,{recursive:true})
 const wasm=new WebAssembly.Module(execFileSync('unzip',['-p',process.argv[2] || 'build/Dotmos.hachiapp','runtime/app.wasm']))
 const data=['current','hours','air'].map(n=>fs.readFileSync('tests/fixtures/'+n+'.json'))
 const manual={0:'郑州市中原区',5:'34.8000',6:'113.6700'}
 const vault=[Buffer.from('郑州 / 金水区,34.8000,113.6700')], state={}
-let app,mem,rows,calls,req=0,pending=0,payload,lines,peak=0,fail=false,textLog=[]
+let app,mem,rows,calls,req=0,pending=0,payload,lines,peak=0,fail=false
 const read=(p,n)=>mem.toString('utf8',p,p+n)
 let strict=true,lastPath='',requests=[]
 function init(module=wasm){
@@ -31,12 +30,11 @@ function init(module=wasm){
  service_poll(p,n){if(!pending)return 0;let r=mem.write(JSON.stringify({request:pending,status:200,handle:4,bytes:payload.length}),p);pending=0;return r},
  service_read(h,o,p,n){return payload.copy(mem,p,o,o+n)},service_release(){return 0},
  rect(x,y,w,h,c){calls++;rows.push([x,y,w,h,c])},
- text(x,y,s,c,p,n){assert.doesNotMatch(read(p,n),/[°μ³›–]/);lines++;let str=read(p,n);rows.push([x,y,s,c,str]);textLog.push(str)},
+ text(x,y,s,c,p,n){assert.doesNotMatch(read(p,n),/[°μ³›–]/);lines++;rows.push([x,y,s,c,read(p,n)])},
  sprite(x,y,w,h,p,n){
   calls++;let a=p+1,colors=[0,0];for(let i=0;i<mem[p];i++,a+=2){let v=mem.readUInt16LE(a);colors.push((v>>11)*524288+((v>>5)&63)*1024+(v&31)*8)}
-  let z=0;while(a<p+n){let v=mem[a++],r=(v&127)+1;assert(z%w+r<=w,"run crosses row");for(let i=0;i<r;i++,z++){let b=mem[a];assert(b>=2&&b<colors.length,"transparent or invalid index");if(b>1)rows.push([x+z%w,y+Math.floor(z/w),1,1,colors[b]]);if(v<128)a++}if(v>=128)a++}assert.equal(z,w*h)
-  let dh=2166136261;for(let i=p+5;i<p+n;i++)dh=Math.imul(dh^mem[i],16777619)>>>0;let ch=digits[w+':'+h+':'+dh];if(ch)textLog.push([ch,Math.round(y+h/2),x,x+w])
- }}}).exports
+  let z=0;while(a<p+n){let v=mem[a++],r=(v&127)+1;assert(z%w+r<=w,"run crosses row");for(let i=0;i<r;i++,z++){let b=mem[a];assert(b>=2&&b<colors.length,"transparent or invalid index");if(b>1)rows.push([x+z%w,y+Math.floor(z/w),1,1,colors[b]]);if(v<128)a++}if(v>=128)a++}assert.equal(z,w*h)}
+ }}).exports
  mem=Buffer.from(app.memory.buffer);app.hachi_init()
 }
 function fresh(fields={}){
@@ -44,8 +42,8 @@ function fresh(fields={}){
  for(let [k,v] of Object.entries(fields))vault[k]=Buffer.from(v)
  init()
 }
-function frame(name,ms=300){rows=[];calls=lines=0;textLog=[];app.hachi_frame(ms);peak=Math.max(peak,calls);assert(calls<=128&&lines<=40,name+' '+calls+' '+lines)
- if(name)console.log(name,calls);if(name)fs.writeFileSync(output+'/'+name+'.json',JSON.stringify(rows));let out=[],num='',line=null,end=0;for(const t of textLog){if(Array.isArray(t)){const [ch,cy,gx,gx2]=t;if(num&&(cy!==line||gx!==end)){out.push(num);num=''}num+=ch;line=cy;end=gx2}else{if(num){out.push(num);num=''}out.push(t)}}if(num)out.push(num);return out.join('|')}
+function frame(name,ms=300){rows=[];calls=lines=0;app.hachi_frame(ms);peak=Math.max(peak,calls);assert(calls<=128&&lines<=40,name+' '+calls+' '+lines)
+ if(name)console.log(name,calls);if(name)fs.writeFileSync(output+'/'+name+'.json',JSON.stringify(rows));return rows.filter(a=>typeof a[4]=='string').map(a=>a[4]).join('|')}
 function key(k){app.hachi_event(4,k,0)}
 init();for(let j=0;j<8;j++)frame()
 assert.equal(requests.length,3)

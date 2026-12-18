@@ -51,8 +51,7 @@ for (let d = 1; d < 360; d++) {
 }
 assert.doesNotMatch(header, /moonMasks/)
 
-const digits=JSON.parse(fs.readFileSync('tests/font-digits.json'))
-let data, app, mem, rows = [], pixelChars = []
+let data, app, mem, rows = []
 let state = {}, vault = {}, req = 0, pending = 0, payload = null, clockSec = 0
 const read = (p, n) => mem.toString('utf8', p, p + n)
 
@@ -126,10 +125,6 @@ function init() {
         if (v >= 128) a++
       }
       assert.equal(z, w * h)
-      let dh = 2166136261
-      for (let i = p + 5; i < p + n; i++) dh = Math.imul(dh ^ mem[i], 16777619) >>> 0
-      const ch = digits[w + ':' + h + ':' + dh]
-      if (ch) pixelChars.push([ch, Math.round(y + h / 2), x, x + w])
     },
   } }).exports
   mem = Buffer.from(app.memory.buffer)
@@ -138,18 +133,8 @@ function init() {
 
 function frame(ms = 300) {
   rows = []
-  pixelChars = []
   app.hachi_frame(ms)
-  const out = rows.filter(r => typeof r[4] === 'string').map(r => r[4])
-  let num = '', line = null, end = 0
-  for (const [ch, cy, gx, gx2] of pixelChars) {
-    if (ch.length === 1 && '0123456789%-:./°CF'.includes(ch)) {
-      if (num && (cy !== line || gx !== end)) { out.push(num); num = '' }
-      num += ch; line = cy; end = gx2
-    } else { if (num) { out.push(num); num = '' } out.push(ch) }
-  }
-  if (num) out.push(num)
-  return out
+  return rows.filter(r => typeof r[4] === 'string').map(r => r[4])
 }
 
 function boot(epochSec, opts = {}) {

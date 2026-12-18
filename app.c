@@ -1,6 +1,5 @@
 #include "src/model.h"
 #include "src/sprites.h"
-#include "src/pixelfont.h"
 static int len(const char*s){int n=0;while(s[n])n++;return n;}
 static void txt(int x,int y,int size,int c,const char*s){int n=len(s);if(n>0&&n<128)hachi_text(x,y-size/2,size,c,s,n);}
 static int tempValue(int t){return fahrenheit&&t!=NA?32+(t*9+(t<0?-2:2))/5:t;}
@@ -10,23 +9,17 @@ static void num(int x,int y,int size,int c,int v,const char*u){
  char b[42];int n=20;b[n]=0;
  for(int a=v<0?-v:v;;){b[--n]='0'+a%10;a/=10;if(!a)break;}
  if(v<0)b[--n]='-';
- char out[48];int k=0;while(b[n])out[k++]=b[n++];
- const char*suf=u;
  if((unsigned char)u[0]==0xc2&&(unsigned char)u[1]==0xb0){
-  out[k++]=u[0];out[k++]=u[1];if(u[2])out[k++]=fahrenheit?'F':u[2];out[k]=0;
-  dnum(x,y,size,c,out);return;
+  int a=x+((20-n)*size*63+50)/100;
+  pic(Idegree3,a+4,y-size/3,c,c);
+  if(u[2])txt(a+10,y,size,c,fahrenheit?"F":u+2);
+  txt(x,y,size,c,b+n);return;
  }
- if(*suf=='%'){out[k++]='%';suf++;}
- else if(*suf=='.'){out[k++]=*suf++;if(*suf>='0'&&*suf<='9')out[k++]=*suf++;}
- out[k]=0;
- int w=dnum(x,y,size,c,out);
- if(*suf)txt(x+w,y,size,c,suf);
+ int j=20;while(*u&&j<41)b[j++]=*u++;b[j]=0;txt(x,y,size,c,b+n);
 }
 static void hm(int x,int y,int size,int c,int m){
- char b[8];
- if(m<0){b[0]='-';b[1]='-';b[2]=':';b[3]='-';b[4]='-';b[5]=0;}
- else{m%=1440;b[0]='0'+m/600;b[1]='0'+m/60%10;b[2]=':';b[3]='0'+m%60/10;b[4]='0'+m%10;b[5]=0;}
- dnum(x,y,size,c,b);
+ if(m<0){txt(x,y,size,c,"--:--");return;}m%=1440;
+ char b[]={'0'+m/600,'0'+m/60%10,':','0'+m%60/10,'0'+m%10,0};txt(x,y,size,c,b);
 }
 static void dot(int x,int y,int r,int c){
  if(r>=1&&r<=7)pic(Idot1+r-1,x,y,c,c);
