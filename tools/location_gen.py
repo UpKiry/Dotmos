@@ -1,4 +1,4 @@
-"""python3 location_gen.py coords.txt LICENSE
+"""python3 tools/location_gen.py coords.txt LICENSE
 Inputs from https://github.com/pyecharts/geo-region-coords (master, MIT).
 Coordinates are approximate regional points, not GPS positions.
 """
@@ -40,7 +40,7 @@ for prov,cities in provs.items():
             add(n)
 assert 30<=len(P)<=34 and len(data)<65535
 print('size',len(data),'districts',sum(c[2] for c in C))
-with open('location_data.h','w') as f:
+with (Path(__file__).resolve().parents[1]/'src/generated/location_data.h').open('w',encoding='utf8') as f:
     print('/* Source https://github.com/pyecharts/geo-region-coords\n'+Path(sys.argv[2]).read_text()+'*/',file=f)
     print("static const char locationLicense[] __attribute__((used))="+json.dumps(Path(sys.argv[2]).read_text())+";",file=f)
     print('static const struct {const char *name; unsigned short start;} lp[]={',file=f)

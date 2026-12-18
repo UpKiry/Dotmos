@@ -1,3 +1,5 @@
+> 此文件记录最初的实施计划，命令和目录已变化。请使用 [开发手册](../DEVELOPMENT.md)。
+
 # Dotmos Implementation Plan
 
 Goal: 将 DESIGN.md 的单地点气象站实现为有界 WASM，通过 Pet Manager 原生工具交付。

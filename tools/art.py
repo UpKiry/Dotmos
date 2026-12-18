@@ -1,6 +1,9 @@
 """Pack original dot shapes as native PetUI two-byte RGB565 palette runs."""
-import math,itertools
-f=open('art.h','w')
+import math,itertools,sys
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+out=Path(sys.argv[1]) if len(sys.argv)>1 else root/'src/generated/art.h'
+f=out.open('w',encoding='utf-8')
 print('typedef struct{int w,h,n;unsigned char*b;} Art;',file=f)
 ids=[]
 def art(name,w,h,dots):
@@ -78,10 +81,12 @@ print(sum(a[3]for a in ids))
 
 # Match labels to the packaged keys, and reject incompatible directional remaps.
 import json
-actions={b['action']:b['event'] for b in json.load(open('package/buttons.json'))}
+actions={b['action']:b['event'] for b in json.load(open(root/'package/buttons.json',encoding='utf-8'))}
 for action,event in zip(('left','right','up','down'),('knob.rotate_ccw','knob.rotate_cw','joystick.up','joystick.down')):
  assert actions['lab.'+action]==event
 for k in ('a','b'):
  event=actions['lab.'+k]
  assert event in ('button.sw1.short_press','button.sw2.short_press')
  print('#define DOT_KEY_'+k.upper()+' "'+event.split('.')[1].upper()+'"',file=f)
+
+f.close()

@@ -1,6 +1,6 @@
 import AppKit
 for name in CommandLine.arguments.dropFirst(){
- let rows=try JSONSerialization.jsonObject(with:Data(contentsOf:URL(fileURLWithPath:"/tmp/dot-"+name+".json"))) as! [[Any]]
+ let rows=try JSONSerialization.jsonObject(with:Data(contentsOf:URL(fileURLWithPath:"build/frames/"+name+".json"))) as! [[Any]]
  let b=NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:640,pixelsHigh:480,bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0)!
  NSGraphicsContext.current=NSGraphicsContext(bitmapImageRep:b)
  func color(_ v:Int)->NSColor {NSColor(srgbRed:CGFloat(v>>16)/255,green:CGFloat(v>>8&255)/255,blue:CGFloat(v&255)/255,alpha:1)}
@@ -11,5 +11,5 @@ for name in CommandLine.arguments.dropFirst(){
  a.draw(at:NSPoint(x:CGFloat(x),y:480-CGFloat(y)-CGFloat(w)/2-a.size().height/2))}
  }
  NSGraphicsContext.current?.flushGraphics()
- try b.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"runtime-shots/"+name+".png"))
+ try b.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"build/screens/"+name+".png"))
 }

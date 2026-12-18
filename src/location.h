@@ -1,4 +1,4 @@
-#include "location_data.h"
+#include "generated/location_data.h"
 static int fromPC;
 static int li[3],lr,lg,ly,lx,lexact;
 static const unsigned char *ldist;

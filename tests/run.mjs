@@ -1,8 +1,12 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-const wasm=new WebAssembly.Module(execFileSync('unzip',['-p','Dotmos.hachiapp','runtime/app.wasm']))
-const data=['current','hours','air'].map(n=>fs.readFileSync('tests/'+n+'.json'))
+import { fileURLToPath } from 'node:url'
+process.chdir(fileURLToPath(new URL('..',import.meta.url)))
+const output='build/frames'
+fs.mkdirSync(output,{recursive:true})
+const wasm=new WebAssembly.Module(execFileSync('unzip',['-p',process.argv[2] || 'build/Dotmos.hachiapp','runtime/app.wasm']))
+const data=['current','hours','air'].map(n=>fs.readFileSync('tests/fixtures/'+n+'.json'))
 const vault=[Buffer.from('郑州 / 金水区,34.8000,113.6700')], state={}
 let app,mem,rows,calls,req=0,pending=0,payload,lines,peak=0,fail=false
 const read=(p,n)=>mem.toString('utf8',p,p+n)
@@ -32,7 +36,7 @@ sprite(x,y,w,h,p,n){
 mem=Buffer.from(app.memory.buffer);app.hachi_init()
 }
 function frame(name,ms=300){rows=[];calls=lines=0;app.hachi_frame(ms);peak=Math.max(peak,calls);assert(calls<=128&&lines<=40,name+' '+calls+' '+lines)
-if(name)console.log(name,calls);if(name)fs.writeFileSync('/tmp/dot-'+name+'.json',JSON.stringify(rows));return rows.filter(a=>typeof a[4]=='string').map(a=>a[4]).join('|')}
+if(name)console.log(name,calls);if(name)fs.writeFileSync(output+'/'+name+'.json',JSON.stringify(rows));return rows.filter(a=>typeof a[4]=='string').map(a=>a[4]).join('|')}
 function key(k){app.hachi_event(4,k,0)}
 init();for(let j=0;j<8;j++)frame()
 assert.equal(req,3)

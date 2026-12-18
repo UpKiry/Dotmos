@@ -1,3 +1,4 @@
 .DS_Store
-/tests/before/
-/Dotmos-design.zip
+/build/
+__pycache__/
+*.pyc

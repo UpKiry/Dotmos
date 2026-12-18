@@ -1,4 +1,4 @@
-#include "art.h"
+#include "generated/art.h"
 static void paint(int i,int j,int c){
  unsigned char*p=art[i].b+1+2*j;int z=((c>>8)&0xf800)|((c>>5)&0x7e0)|((c>>3)&31);p[0]=z;p[1]=z>>8;
 }

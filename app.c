@@ -1,5 +1,5 @@
-#include "model.h"
-#include "sprites.h"
+#include "src/model.h"
+#include "src/sprites.h"
 static int len(const char*s){int n=0;while(s[n])n++;return n;}
 static void txt(int x,int y,int size,int c,const char*s){int n=len(s);if(n>0&&n<128)hachi_text(x,y-size/2,size,c,s,n);}
 static int tempValue(int t){return fahrenheit&&t!=NA?32+(t*9+(t<0?-2:2))/5:t;}
@@ -62,12 +62,12 @@ static void notice(const char*s,int key){
  hint(530,key,key==HACHI_RIGHT?"预报":"详情");
 }
 static void badge(void){}
-#include "net.h"
+#include "src/net.h"
 
-#include "astro.h"
-#include "ui.h"
-#include "location.h"
-#include "config.h"
+#include "src/astro.h"
+#include "src/ui.h"
+#include "src/location.h"
+#include "src/config.h"
 void hachi_init(void){
  hachi_canvas640();emptyWeather();mode=hachi_load(0,0);motion=hachi_load(1,1);timeout=hachi_load(2,60);
  readConfig();configAt=5000;
