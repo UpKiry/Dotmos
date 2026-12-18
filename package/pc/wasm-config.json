@@ -1,11 +1,11 @@
 {
   "engine":"p4-wasm-config-v1",
   "title":"Dotmos · 所在地与显示",
-  "note":"在电脑端手动填写地区名称与经纬度。地区名称仅用于显示，可留空；纬度和经度填十进制度数，两者都要填。坐标发送至 Open-Meteo，仅支持中国境内。",
+  "note":"在电脑端手动填写地区名称与经纬度。地区名称仅用于显示，可留空；纬度和经度填十进制度数，两者都要填。坐标发送至 Open-Meteo，仅支持中国境内。输入框中的北京示例仅为占位提示，留空不会使用示例坐标。",
   "fields":[
-    {"id":"position","slot":0,"type":"text","label":"地区名称（仅显示，可留空）","placeholder":"郑州市中原区","maxBytes":60},
-    {"id":"latitude","slot":5,"type":"text","label":"纬度 N（3 到 54）","placeholder":"34.8000","maxBytes":16},
-    {"id":"longitude","slot":6,"type":"text","label":"经度 E（73 到 136）","placeholder":"113.6700","maxBytes":16},
+    {"id":"position","slot":0,"type":"text","label":"地区名称（仅显示，可留空）","placeholder":"北京市","maxBytes":60},
+    {"id":"latitude","slot":5,"type":"text","label":"纬度 N（3 到 54）","placeholder":"39.9042","maxBytes":16},
+    {"id":"longitude","slot":6,"type":"text","label":"经度 E（73 到 136）","placeholder":"116.4074","maxBytes":16},
     {"id":"theme","slot":2,"type":"select","label":"外观模式","options":[{"value":"auto","label":"跟随日出日落"},{"value":"light","label":"浅色"},{"value":"dark","label":"深色"}]},
     {"id":"display","slot":7,"type":"multi_select","label":"显示偏好（默认微动、摄氏度）","minSelect":0,"maxSelect":2,"options":[{"value":"still","label":"关闭场景微动"},{"value":"fahrenheit","label":"使用华氏度"}]},
     {"id":"return","slot":3,"type":"select","label":"自动返回","options":[{"value":"60","label":"60 秒"},{"value":"30","label":"30 秒"},{"value":"180","label":"3 分钟"},{"value":"0","label":"关闭"}]}
