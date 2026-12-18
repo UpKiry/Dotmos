@@ -20,6 +20,15 @@ def art(name,w,h,dots):
     z=min(m,128);b.extend([127+z,k]);m-=z
  print('static unsigned char pic_%s[]={%s};'%(name,','.join(map(str,b))),file=f)
  ids.append((name,w,h,len(b)))
+# Direction icons are native pixels, independent of firmware Unicode coverage.
+for k in range(4):
+ pts=[]
+ for i in range(-9,10):
+  for j in range(-9,10):
+   if abs(j)<=1 or (-8<=i<=0 and abs(i+8-abs(j))<=1):
+    x,y=[(i,j),(-i,j),(j,i),(j,-i)][k]
+    pts.append((10+x,10+y,0,1))
+ art("arrow%d"%k,21,21,pts)
 for name,n,step,r in [('digit',7,14,6),('minus',4,12,5),('strip',21,10,3)]:
  art(name,n*step,2*r+1,[(step//2+step*i,r,r,i+1)for i in range(n)])
 # Small units are pixel glyphs so no device font coverage is assumed.
@@ -66,3 +75,13 @@ print('enum {'+','.join('I'+a[0] for a in ids)+'};static Art art[]={',file=f)
 for n,w,h,l in ids:print('{%d,%d,%d,pic_%s},'%(w,h,l,n),file=f)
 print('};',file=f)
 print(sum(a[3]for a in ids))
+
+# Match labels to the packaged keys, and reject incompatible directional remaps.
+import json
+actions={b['action']:b['event'] for b in json.load(open('package/buttons.json'))}
+for action,event in zip(('left','right','up','down'),('knob.rotate_ccw','knob.rotate_cw','joystick.up','joystick.down')):
+ assert actions['lab.'+action]==event
+for k in ('a','b'):
+ event=actions['lab.'+k]
+ assert event in ('button.sw1.short_press','button.sw2.short_press')
+ print('#define DOT_KEY_'+k.upper()+' "'+event.split('.')[1].upper()+'"',file=f)

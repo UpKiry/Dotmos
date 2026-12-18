@@ -116,15 +116,15 @@ static void mainWeather(void){
         drawArt(Igauge,x+59,390);
     }
     if(offline||!w.stamp||(now>0&&now-w.stamp>30)){
-        footer(!w.stamp?(offline?"天气暂不可用":"正在获取天气"):offline?"离线   上次更新":"上次更新","查看设置");
+        rule(417);hint(510,HACHI_B,"设置");txt(28,447,19,fg,!w.stamp?(offline?"天气暂不可用":"正在获取天气"):offline?"离线   上次更新":"上次更新");
         if(w.stamp>0){hm(213,447,19,sub,w.stamp%1440);if(now/1440>w.stamp/1440)num(302,447,16,sub,now/1440-w.stamp/1440," 天前");}
-    }else if(w.hour0>0&&w.h[1].pop>=70)footer("下一小时降水概率较高","查看预报 >");
-    else if(w.d[1].hi!=NA&&w.d[0].hi!=NA&&w.d[0].hi-w.d[1].hi>=8)footer("明日明显降温","查看预报 >");
-    else if(w.d[0].hi>=35)footer("今日高温","查看详情");
-    else if(w.wind>=39)footer("当前风力较强","查看详情");
-    else if(w.d[0].lo!=NA&&w.d[0].lo<=-5)footer("今日最低温不高于零下 5 度","查看预报");
-    else if(w.uv>=8)footer("紫外线很强","查看详情");
-    else footer("< 日月历法","天气预报 >");
+    }else if(w.hour0>0&&w.h[1].pop>=70)notice("下一小时降水概率较高",HACHI_RIGHT);
+    else if(w.d[1].hi!=NA&&w.d[0].hi!=NA&&w.d[0].hi-w.d[1].hi>=8)notice("明日明显降温",HACHI_RIGHT);
+    else if(w.d[0].hi>=35)notice("今日高温",HACHI_DOWN);
+    else if(w.wind>=39)notice("当前风力较强",HACHI_DOWN);
+    else if(w.d[0].lo!=NA&&w.d[0].lo<=-5)notice("今日最低温不高于零下 5 度",HACHI_RIGHT);
+    else if(w.uv>=8)notice("紫外线很强",HACHI_DOWN);
+    else homeNav();
 }
 static void weekUI(void){
     header("七日预报",place);
@@ -156,7 +156,7 @@ static void weekUI(void){
         num(563,y,19,ink,d->hi,"°");
         if(j<6)rule(y+24);
     }
-    footer("返回天气","逐小时预报");
+    forecastNav();
 }
 static void rainNum(int x,int y,int size,int val){
     if(val<0){txt(x,y,size,fg,"-- mm");return;}
@@ -193,8 +193,7 @@ static void hourUI(void){
         num(x-17,363,16,c,d->pop,"%");
         num(x-19,391,17,c,((w.hour0/60+i)%24),"时");
     }
-    footer("< 前一小时","后一小时 >");
-    txt(255,447,18,sub,"降水趋势");
+    forecastNav();
 }
 static void rainUI(void){
     header("降水趋势","未来 24 小时");
@@ -218,7 +217,7 @@ static void rainUI(void){
     }
     rule(360);
     txt(29,389,20,sub,"最高降水概率");num(495,389,23,fg,maxP,"%");
-    footer("逐小时预报","返回天气");
+    forecastNav();
 }
 static void detailUI(void){
     header("气象详情",place);
@@ -236,14 +235,14 @@ static void detailUI(void){
     if(w.aqi>=0)txt(97,347,18,airink(w.aqi),airgrade(w.aqi));
     rule(279);
     txt(30,389,16,sub,"颗粒物为模型估计值   /   暂无中国 AQI");
-    footer("数据时间","返回天气");
+    rule(417);txt(28,447,18,sub,"更新时间");hint(510,HACHI_A,"主页");
     if(w.stamp>0)hm(132,447,18,sub,w.stamp%1440);
 }
 static void weatherUI(void){
     if(page==HOME){mainWeather();return;}
     if((page==WEEK&&w.day0<=0)||((page==HOUR||page==RAIN)&&w.hour0<=0)){
         header(page==WEEK?"七日预报":page==HOUR?"逐小时预报":"降水趋势",place);
-        txt(213,235,23,sub,"预报数据暂不可用");footer("返回天气","查看设置");return;
+        txt(213,235,23,sub,"预报数据暂不可用");forecastNav();return;
     }
     if(page==WEEK)weekUI();
     else if(page==HOUR)hourUI();

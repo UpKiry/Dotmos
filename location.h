@@ -81,5 +81,5 @@ static void locationUI(void){
         int size=len(values[j])>48?15:20;
         txt(206,cy,size,j==lr?red:sub,values[j]);
     }
-    footer("取消","保存位置");
+    buttons("保存","取消");
 }

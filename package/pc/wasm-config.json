@@ -1,1 +1,1 @@
-{"engine":"p4-wasm-config-v1","title":"Dotmos 所在地","note":"仅中国境内。填写地区名称和纬度、经度，例如 郑州金水区,34.8000,113.6700 。坐标将发送给 Open-Meteo 获取天气。","fields":[{"id":"position","slot":0,"type":"text","label":"地区,纬度,经度","maxBytes":80}]}
+{"engine":"p4-wasm-config-v1","title":"Dotmos 所在地","note":"仅中国境内。可粘贴 Dotmos 定位助手复制的配置，或手动输入。填写地区名称和纬度、经度，例如 郑州金水区,34.8000,113.6700 。坐标将发送给 Open-Meteo 获取天气。","fields":[{"id":"position","slot":0,"type":"text","label":"地区,纬度,经度","maxBytes":80}]}

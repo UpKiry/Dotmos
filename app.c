@@ -28,10 +28,36 @@ static void header(const char*t,const char*s){
  for(const unsigned char*p=(const unsigned char*)s;*p;p++)width+=*p<128?11:*p>=192?19:0;
  txt(width>335?280:611-width,34,width>330?14:19,sub,s);rule(65);
 }
-static void footer(const char*l,const char*r){
- rule(417);txt(28,447,19,fg,l);int x=611;
- for(const unsigned char*p=(const unsigned char*)r;*p;p++)x-=*p<128?12:*p>=192?20:0;
- txt(x,447,19,fg,r);
+// One 60px strip. Use the same directional icons throughout the component.
+static void hint(int x,int key,const char*action){
+ if(key==HACHI_A||key==HACHI_B){
+  txt(x,447,17,red,key==HACHI_A?DOT_KEY_A:DOT_KEY_B);x+=50;
+ }else{
+  pic(Iarrow0+key-HACHI_LEFT,x+10,447,red,red);x+=32;
+ }
+ txt(x,447,20,fg,action);
+}
+static void buttons(const char*a,const char*b){
+ rule(417);hint(28,HACHI_A,a);hint(510,HACHI_B,b);
+}
+static void homeNav(void){
+ rule(417);hint(28,HACHI_LEFT,"日月");hint(198,HACHI_UP,"预警");
+ hint(368,HACHI_DOWN,"详情");hint(539,HACHI_RIGHT,"预报");
+}
+static void forecastNav(void){
+ rule(417);
+ if(page==HOUR){
+  hint(28,HACHI_LEFT,"前一小时");hint(195,HACHI_UP,"七日");
+  hint(354,HACHI_DOWN,"降水");hint(499,HACHI_RIGHT,"后一小时");
+ }else{
+  hint(28,HACHI_A,"主页");
+  hint(235,HACHI_UP,page==WEEK?"降水":"逐小时");
+  hint(518,HACHI_DOWN,page==WEEK?"逐小时":"七日");
+ }
+}
+static void notice(const char*s,int key){
+ rule(417);txt(28,447,19,fg,s);
+ hint(530,key,key==HACHI_RIGHT?"预报":"详情");
 }
 static void badge(void){}
 #include "net.h"
@@ -71,14 +97,14 @@ static void settings(void){
  txt(32,265,19,sub,"经纬度会发送给天气服务。");
  txt(32,315,19,sub,"免密钥版无预警、分钟降水和中国 AQI。");
  txt(32,368,20,fg,configError?"请检查所在地配置":offline?"当前无法访问天气服务":w.stamp?"天气数据已接收":"等待数据");
- footer("返回设置","返回设置");return;}
+ rule(417);hint(28,HACHI_B,"返回");return;}
  const char*titles[]={"所在地","天气服务","外观模式","场景微动","自动返回","立即刷新","数据状态"};
  const char*values[]={lat?place:"选择地区","Open-Meteo",mode==0?"自动":mode==1?"浅色":"深色",motion?"开启":"关闭",timeout==60?"60 秒":timeout==30?"30 秒":timeout==180?"3 分钟":"关闭",elapsed<refreshAt?"已请求":"重新获取",configError?"配置异常":offline?"连接失败":w.stamp?"已获取":"等待数据"};
  for(int j=0;j<7;j++){
  int y=94+j*49,c=j==sel?red:sub;
  if(sel==j)hachi_rect(28,y-20,4,40,red);
  txt(45,y,21,fg,titles[j]);txt(315,y,len(values[j])>36?15:20,c,values[j]);txt(586,y,22,c,">");}
- footer("返回","确认");
+ buttons("确认","返回");
 }
 void hachi_event(int type,int k,int b){
  (void)b;if(type!=HACHI_KEY_DOWN||k<1||k>6)return;idle=0;
@@ -121,8 +147,8 @@ void hachi_frame(int ms){
  int pal=mode?mode==1?1:3:theme;
  int colors[][5]={{0xffe1c8,0x302129,0xc13b19,0x704c42,0xd9b49c},{0xf4f3ee,0x17181b,0xd82c1b,0x555659,0xc5c6c8},{0x342133,0xffe7cd,0xff815e,0xd3b8aa,0x665061},{0x101217,0xf3f4f6,0xff594a,0xb6b7ba,0x393b40}};
  int*c=colors[pal];bg=c[0]&0xf8fcf8;fg=c[1];red=c[2];sub=c[3];line=c[4];hachi_rect(0,0,640,480,bg);
- if(page==HOME&&!lat){header("点阵气象站","Dotmos");symbol(320,175,2,1);txt(210,308,24,fg,configError?"请检查地区配置":"请先设置所在地");txt(88,361,18,sub,"坐标将发送至 Open-Meteo，供个人非商业使用");footer("选择所在地","设置");}
- else if(page==ALERT){header("气象预警",place);txt(176,210,24,fg,"预警数据暂不可用");txt(112,267,19,sub,"免密钥版未接入当地预警，请查看手机");footer("返回天气","设置");}
+ if(page==HOME&&!lat){header("点阵气象站","Dotmos");symbol(320,175,2,1);txt(210,308,24,fg,configError?"请检查地区配置":"请先设置所在地");txt(88,361,18,sub,"坐标将发送至 Open-Meteo，供个人非商业使用");buttons("选择地区","设置");}
+ else if(page==ALERT){header("气象预警",place);txt(176,210,24,fg,"预警数据暂不可用");txt(112,267,19,sub,"免密钥版未接入当地预警，请查看手机");buttons("主页","设置");}
  else if(page==SETTINGS)settings();
  else if(page==LOCATION)locationUI();
  else if(page==ASTRO)astroUI();

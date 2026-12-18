@@ -6,9 +6,13 @@ frame 300
 input knob.rotate_cw
 frame 200
 text 七日预报
+text SW1
+text 逐小时
 input joystick.down
 frame 200
 text 逐小时预报
+text 前一小时
+text 后一小时
 input knob.rotate_cw
 frame 200
 input joystick.down
@@ -32,9 +36,13 @@ text 气象预警
 input button.sw2.short_press
 frame 100
 text 设置
+text SW2
+text 确认
 input button.sw1.short_press
 frame 100
 text 所在地
+text 保存
+text 取消
 input button.sw2.short_press
 frame 100
 input button.sw2.short_press

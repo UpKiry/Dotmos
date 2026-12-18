@@ -101,5 +101,16 @@
     "bindings": [],
     "activeComponent": "unobserved",
     "sourceReceipt": null
+  },
+  "upgrade": {
+    "version": "1.0.2",
+    "firstData": {
+      "component": "dotmos",
+      "previewGrant": null,
+      "hostSnapshot": null,
+      "bindings": [],
+      "activeComponent": "unobserved",
+      "sourceReceipt": null
+    }
   }
 }

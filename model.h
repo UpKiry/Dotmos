@@ -12,6 +12,6 @@ static void num(int x,int y,int size,int color,int value,const char*suffix); // 
 static void dot(int x,int y,int radius,int color);
 static void rule(int y);
 static void header(const char*title,const char*right);
-static void footer(const char*l,const char*r);
+
 static void hm(int x,int y,int size,int color,int minutes);
 static int len(const char*s);
