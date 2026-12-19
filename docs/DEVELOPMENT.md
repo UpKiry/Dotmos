@@ -4,10 +4,10 @@
 
 ## 1. 获取完整工作副本
 
-已有 Git 工作区时直接进入根目录。若交接得到的是 Git bundle，在新的空目录旁执行下列命令。文件名按实际路径替换。
+已有工作区时直接进入根目录。首次从 GitHub 获取源码请保留完整历史及标签，下载源码 ZIP 无法直接运行旧版迁移测试。
 
 ```sh
-git clone Dotmos.bundle Dotmos
+git clone https://github.com/UpKiry/Dotmos.git
 cd Dotmos
 git status -sb
 git tag --list
@@ -15,7 +15,7 @@ make doctor
 make check
 ```
 
-离线 bundle 自带历史，克隆出来的 origin 指向该文件。它不会接收推送。无需为本地开发创建远端。只有源文件副本时仍能构建，迁移用例还需要旧标签或另一份旧安装包。
+如使用离线交接文件，把第一条命令换成 `git clone Dotmos.bundle Dotmos`。离线 bundle 自带历史，克隆出来的 origin 指向该文件。它不会接收推送。无需为本地开发创建远端。只有源文件副本时仍能构建，迁移用例还需要旧标签或另一份旧安装包。
 
 ## 2. 环境与命令
 
