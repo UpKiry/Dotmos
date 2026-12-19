@@ -1,6 +1,6 @@
 # Dotmos 开发交接
 
-你正在维护一个已有用户安装的 PetUI 气象站。用中文与用户沟通。当前随仓库交付的基线是 1.3.2。开始前先读 [README](README.md)，按需查 [开发手册](docs/DEVELOPMENT.md) 和 [架构与数据契约](docs/ARCHITECTURE.md)。无需读取原聊天或用户机器上的历史记忆。
+你正在维护一个已有用户安装的 PetUI 气象站。用中文与用户沟通。当前随仓库交付的基线是 1.4.1。开始前先读 [README](README.md)，按需查 [开发手册](docs/DEVELOPMENT.md) 和 [架构与数据契约](docs/ARCHITECTURE.md)。无需读取原聊天或用户机器上的历史记忆。
 
 ## 从这里开始
 
@@ -12,7 +12,7 @@
 
 | 改动 | 入口 | 回归检查 |
 |---|---|---|
-| 导航、切页、全局颜色与设置 | app.c、package/buttons.json | game.trace、make screens |
+| 导航、触屏、切页、全局颜色与设置 | app.c、package/buttons.json、package/component.json | game.trace、tests/run.mjs、make check、make screens |
 | 点阵、天气图与曲线 | src/ui.h、src/sprites.h、tools/art.py | make art、make check、make screens |
 | 日期、节气、月相 | src/astro.h、tests/moon.mjs | 跨日、月界、2024 至 2040 年边界、图数一致性 |
 | 所在地与电脑配置 | src/config.h、package/pc/wasm-config.json | tests/run.mjs、make migration |
