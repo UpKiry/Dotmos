@@ -1,1 +1,1 @@
-{"id":"dotmos","name":"Dotmos","version":"1.3.2","kind":"tool","description":"点阵气象站 · 个人非商业使用。在电脑端手动填写中国境内所在地与经纬度后，设备独立联网查看天气、七日趋势、逐小时预报与日月历法；AQI 按 HJ 633—2026 由 Open-Meteo 模型污染物浓度估算。免密钥版无当地预警与分钟级降水。数据来源 Open-Meteo.com、CAMS，CC BY 4.0。"}
+{"id":"dotmos","name":"Dotmos","version":"1.4.0","kind":"tool","description":"点阵气象站 · 个人非商业使用。在电脑端手动填写中国境内所在地与经纬度后，设备独立联网查看天气、七日趋势、逐小时预报与日月历法；AQI 按 HJ 633—2026 由 Open-Meteo 模型污染物浓度估算。免密钥版无当地预警与分钟级降水。数据来源 Open-Meteo.com、CAMS，CC BY 4.0。支持触屏滑动与点按，实体键仍可用。","wasmTouch":true}

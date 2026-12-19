@@ -1,6 +1,66 @@
 frame 0
 text 请到电脑端设置所在地
 text 等待电脑端配置
+observe
+event 1 560 447
+frame 0
+event 3 560 447
+frame 0
+appeared 外观模式
+observe
+event 1 300 112
+frame 0
+event 3 300 112
+frame 0
+appeared 浅色
+observe
+event 1 300 112
+frame 0
+event 3 300 112
+frame 0
+appeared 深色
+observe
+event 1 300 112
+frame 0
+event 3 300 112
+frame 0
+appeared 自动
+observe
+event 1 300 230
+frame 0
+event 3 300 230
+frame 0
+appeared 3 分钟
+observe
+event 1 300 348
+frame 0
+event 3 300 348
+frame 0
+appeared Open-Meteo  /  CAMS
+observe
+event 1 200 200
+frame 0
+event 3 200 200
+frame 0
+appeared 外观模式
+observe
+event 1 560 447
+frame 0
+event 3 560 447
+frame 0
+appeared 请到电脑端设置所在地
+observe
+event 1 400 250
+event 2 300 250
+event 3 200 250
+frame 0
+unchanged
+observe
+event 1 300 300
+frame 0
+event 3 300 300
+frame 0
+unchanged
 input button.sw1.short_press
 frame 100
 text 请到电脑端设置所在地

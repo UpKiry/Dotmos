@@ -57,7 +57,7 @@ static int aIdx(const unsigned short*p,int n,int day){
 }
 static void astroUI(void){
  header("日月时刻",place);
- rule(417);hint(28,HACHI_RIGHT,"主页");hint(510,HACHI_B,"设置");
+ rule(417);navItem(0,320,60,HACHI_DOWN,"主页");navItem(320,320,510,HACHI_B,"设置");
  if(!now){txt(192,228,24,sub,"等待设备校准时间");return;}
  int day=now/1440,t=now%1440,j=day-w.day0/1440;
  int sr=NA,ss=NA;

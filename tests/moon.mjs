@@ -215,7 +215,7 @@ const start = Date.parse('2026-12-09T00:00:00+08:00') / 1000
 for (let i = 0; i < 180; i++) {
   const t = start + i * 4 * 3600
   boot(t)
-  app.hachi_event(4, 1, 0)
+  app.hachi_event(4, 3, 0)
   const text = frame()
   const a = analyzeAstro(text)
   seen.add(a.phase); percents.add(a.shown)
@@ -249,7 +249,7 @@ assert.equal(homeCounts.size, 2)
 const lum = c => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255)
 const homeBright = [...homeCounts.keys()].sort((a, b) => lum(b) - lum(a))[0]
 const homeMask = litMask(home.pts, homeBright)
-app.hachi_event(4, 1, 0)
+app.hachi_event(4, 3, 0)
 const astroHome = analyzeAstro(frame())
 assert.deepEqual(homeMask, litMask(astroHome.pts, astroHome.litColor), 'home and astronomy moon masks agree')
 

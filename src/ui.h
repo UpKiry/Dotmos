@@ -96,6 +96,19 @@ static const char*airgrade(int a){
 }
 static int airink(int a){return a<=100?fg:a<=150?0xfa9132:a<=200?red:a<=300?0xb568dd:0xae324a;}
 static const char*uvgrade(int u){return u<0?"":u<=2?"弱":u<=5?"中":u<=7?"强":u<=10?"很强":"极强";}
+// Return the action shown on the home bottom strip: HACHI_B for a right-side
+// settings hint, a direction for a notice, or 0 for the four-way navigation.
+static int homeNotice(const char**text){
+    *text=0;
+    if(offline||!w.stamp||(now>0&&now-w.stamp>30))return HACHI_B;
+    if(w.hour0>0&&w.h[1].pop>=70){*text="下一小时降水概率较高";return HACHI_RIGHT;}
+    if(w.d[1].hi!=NA&&w.d[0].hi!=NA&&w.d[0].hi-w.d[1].hi>=8){*text="明日明显降温";return HACHI_RIGHT;}
+    if(w.d[0].hi>=35){*text="今日高温";return HACHI_DOWN;}
+    if(w.wind>=39){*text="当前风力较强";return HACHI_DOWN;}
+    if(w.d[0].lo!=NA&&w.d[0].lo<=-5){*text="今日气温偏低";return HACHI_RIGHT;}
+    if(w.uv>=8){*text="紫外线很强";return HACHI_DOWN;}
+    return 0;
+}
 static void mainWeather(void){
     dot(34,35,6,red);
     txt(51,34,len(place)>51?16:20,fg,*place?place:"设置所在地");
@@ -118,15 +131,11 @@ static void mainWeather(void){
         for(int j=0;j<15;j++)paint(Igauge,j,j<count?ink:line);
         drawArt(Igauge,x+59,390);
     }
-    if(offline||!w.stamp||(now>0&&now-w.stamp>30)){
-        rule(417);hint(510,HACHI_B,"设置");txt(28,447,19,fg,!w.stamp?(offline?"天气暂不可用":"正在获取天气"):offline?"离线   上次更新":"上次更新");
+    const char*msg=0;int nk=homeNotice(&msg);
+    if(nk==HACHI_B){
+        rule(417);navItem(480,160,510,HACHI_B,"设置");txt(28,447,19,fg,!w.stamp?(offline?"天气暂不可用":"正在获取天气"):offline?"离线   上次更新":"上次更新");
         if(w.stamp>0){hm(213,447,19,sub,w.stamp%1440);if(now/1440>w.stamp/1440)num(302,447,16,sub,now/1440-w.stamp/1440," 天前");}
-    }else if(w.hour0>0&&w.h[1].pop>=70)notice("下一小时降水概率较高",HACHI_RIGHT);
-    else if(w.d[1].hi!=NA&&w.d[0].hi!=NA&&w.d[0].hi-w.d[1].hi>=8)notice("明日明显降温",HACHI_RIGHT);
-    else if(w.d[0].hi>=35)notice("今日高温",HACHI_DOWN);
-    else if(w.wind>=39)notice("当前风力较强",HACHI_DOWN);
-    else if(w.d[0].lo!=NA&&w.d[0].lo<=-5)notice("今日气温偏低",HACHI_RIGHT);
-    else if(w.uv>=8)notice("紫外线很强",HACHI_DOWN);
+    }else if(nk)notice(msg,nk);
     else homeNav();
 }
 static void weekUI(void){
@@ -168,7 +177,7 @@ static void rainNum(int x,int y,int size,int val){
 }
 static void hourUI(void){
     header("逐小时预报",place);
-    int index=ulim(sel,0,23),first=ulim(index-3,0,17);
+    int index=ulim(hourIndex(),0,23),first=ulim(index-3,0,17);
     Day*d=w.h+index;
     hm(28,102,25,red,(w.hour0+index*60)%1440);
     txt(137,102,21,fg,condition(d->code));num(200,102,21,fg,d->temp,"°C");
@@ -214,7 +223,7 @@ static void detailUI(void){
     if(w.aqi>=0)txt(97,347,18,airink(w.aqi),airgrade(w.aqi));
     rule(279);
     txt(30,389,16,sub,"颗粒物为模型估计值 / AQI 按国标由模型浓度估算");
-    rule(417);txt(28,447,18,sub,"更新时间");hint(510,HACHI_A,"主页");
+    rule(417);txt(28,447,18,sub,"更新时间");navItem(320,320,510,HACHI_UP,"主页");
     if(w.stamp>0)hm(132,447,18,sub,w.stamp%1440);
 }
 static void weatherUI(void){

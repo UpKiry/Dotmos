@@ -1,7 +1,7 @@
 // PC fields 0,2,3,5,6,7 and the weather snapshot in slot 1 share the host's eight slots.
 static int migrate;
 static int mode,idle,timeout,configAt,refreshAt,configError,info;
-static void go(int p){page=p;sel=age=idle=info=0;}
+static void go(int p){hachi_input_cancel(&pointer);page=p;sel=age=idle=info=0;}
 static void resetPlace(void){
  emptyWeather();req=0;offline=0;
  for(int i=0;i<3;i++)due[i]=failed[i]=0;

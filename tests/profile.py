@@ -19,22 +19,24 @@ with tempfile.TemporaryDirectory() as t:
  (p/'probe.c').write_text(app)
  trace='clock 1797605100000 480\nframe 0\nframe 300\nframe 300\nframe 300\ntext 多云\n'
  trace+='''
-input knob.rotate_cw
+input knob.rotate_ccw
 frame 200
 text 七日预报
 text SW1
-text 逐小时
-input joystick.down
+text 主页
+input knob.rotate_cw
+frame 200
+text 多云
+input knob.rotate_cw
 frame 200
 text 逐小时预报
 text 前一小时
 text 后一小时
-text 主页
 input knob.rotate_cw
 frame 200
 input button.sw1.short_press
 frame 100
-input knob.rotate_ccw
+input joystick.up
 frame 100
 text 日月时刻
 input button.sw1.short_press
@@ -62,6 +64,12 @@ input button.sw2.short_press
 frame 100
 input button.sw2.short_press
 frame 100
+observe
+event 1 80 447
+frame 0
+event 3 80 447
+frame 0
+appeared 七日预报
 '''
  (p/'game.trace').write_text(trace)
  run([pet,'build',p/'probe.c',root/'package',p/'probe.hachiapp'],check=True)

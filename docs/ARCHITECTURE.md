@@ -1,11 +1,11 @@
-# Dotmos 1.3.2 架构与数据契约
+# Dotmos 1.4.0 架构与数据契约
 
 ## 文件边界
 
 | 位置 | 责任 |
 |---|---|
 | 根目录 app.c、game.trace、package/ | Pet Manager 识别的工程入口，保持相对位置 |
-| src/model.h | 常量、页面编号、Day、Weather 和共享状态 |
+| src/model.h | 常量、页面编号、Day、Weather、共享状态与触屏输入状态 |
 | src/ui.h、src/astro.h | 天气页面、气象符号、太阳和月相、农历与节气 |
 | src/net.h、src/config.h | 异步传输、解析和快照，手动坐标读取与旧配置迁移 |
 | src/sprites.h、src/generated/ | 调色板与绘图函数、生成好的精灵 |
@@ -19,9 +19,16 @@
 PetUI 把 app.c 编译为单个有界 WASM。各头文件带 static 实现和共享状态，按 model → sprites → 绘制助手 → net → astro → ui → config 顺序引入。不要将每个头文件当独立编译单元。
 
 1. hachi_init 选择 640×480 画布，清空天气，读取普通存档、配置与缓存。未配置所在地时停在主页提示，不再进入 IP 或位置编辑页面。
-2. hachi_event 处理实体按下事件。设置优先，其余由页面切换逻辑处理。方向依次为 left/right/up/down，A、B 对应 buttons.json 的 lab.a 与 lab.b。左右沿用 knob.rotate_ccw/cw，不能仅凭事件名改成别的控件。没有所在地时主页只响应 SW2 进入设置。
+2. hachi_event 把实体键与触点交给 `hachi_input.h` 的单指状态机。命中 id 由 hitAt 按页面给出（页面表面、底栏、逐小时图表、设置行）；TAP 与 SWIPE 分发给共用逻辑按键的 keyAct 或 swipeAct，逐小时慢拖在 DROP 提交。方向依次为 left/right/up/down，A、B 对应 buttons.json 的 lab.a 与 lab.b，左右沿用 knob.rotate_ccw/cw。没有所在地时主页只响应 SW2 或底栏设置项进入设置。
 3. hachi_frame 更新时钟和无操作计时，约每 5 秒读电脑配置。迁移、配置和网络操作分帧执行。按日出日落前后约 30 分钟选主题，缺测回退到 06:00 和 18:00。每次完整绘制，文字由宿主合成。
-4. PAGE 为 HOME、WEEK、HOUR、DETAIL、ASTRO、SETTINGS。顺序影响自动返回以及七日、逐小时的切换。增加页面时联查枚举、go、hachi_event、hachi_frame 和测试。
+4. PAGE 为 HOME、WEEK、HOUR、DETAIL、ASTRO、SETTINGS。非设置五页按十字排布：主页居中，左 WEEK、右 HOUR、上 ASTRO、下 DETAIL；子页只在朝主页方向的 SWIPE 回主页。实体方向键、滑动手势与底栏提示使用同一张图，设置仍只由 SW2 进入。增加页面或控件时联查枚举、hitAt、barKeyAt、go、hachi_event、hachi_frame 和测试。
+
+## 触屏输入
+
+- `package/component.json` 的 `wasmTouch: true` 只声明组件会处理触点；可用性取决于实际设备握手 `widgetPointer="p4-pointer-v1"` 与 `touchInput.ready=true`。
+- 单指判定来自 `hachi_input.h`：按下后位移 8px 进入拖动；同一控件内松手不足 500ms 为 TAP；按下至松手不超过 300ms、主轴位移至少 48px 且为主轴的 1.5 倍以上为 SWIPE；其余拖动松手为 DROP；HOLD 无动作。按住期间 `pointer.active` 为真，自动返回暂停；`go()` 取消未完成手势。
+- 命中 id：HIT_PAGE=1、HIT_BAR=10、HIT_HOUR=20、HIT_ROW=30 起。底栏整体为一个控件，按 x 分项；逐小时图表区 x=17..619、y≥120；设置行每行 59px。点按底栏调用与提示相同的逻辑键位；设置行先选中该行再走 SW1 的确认路径；资料说明页任意点按返回。
+- 手势地图：主页四向到四页；WEEK 向右、HOUR 向左、ASTRO 向下、DETAIL 向上回主页；其它方向与设置、说明、未设置主页不切页。逐小时图表慢拖按 `hourBase + round(dx/86)` 预览，DROP 写回 `sel`，SWIPE 丢弃预览，点列按当前 7 小时窗口选列。每约 86px 换一小时，向右拖时间往后。
 
 ## 网络与单位
 
@@ -63,6 +70,6 @@ PetUI 把 app.c 编译为单个有界 WASM。各头文件带 static 实现和共
 
 ## 资源边界与已知问题
 
-- 当前工具链的预算为每次调用 160000 条指令、每帧 128 次绘图、40 行文字。1.3.1 正式包使用两页共 128 KiB 线性内存，模块约 82.2 KB。固件实际能力应单独确认。
+- 当前工具链的预算为每次调用 160000 条指令、每帧 128 次绘图、40 行文字。1.4.0 正式包使用两页共 128 KiB 线性内存，模块约 84.9 KB。固件实际能力应单独确认。
 - 自绘单位、箭头和月面共用调色板。月面用 20×20 对称点阵生成 316 个圆点；每个点的亮区间以起始度编码，360 档照明百分比也由同一批点统计，日月页与首页夜间晴月共用。早期设备出现纵向拖影，现用显式背景色和按行截断的编码。测试会拒绝透明索引、跨行压缩和已知缺字。图形工具也从 buttons.json 读取键名。
 - 所在地只能通过 Pet Manager 组件详情手动填写；不内置最新行政区划或名称查询。时钟、位置、缓存、配置回写和实际网络行为须以目标硬件验收。AQI 为模型浓度按国标口径的估算，不是官方监测数据；未接入预警或分钟级降水。原始设计文档中的这些页面不是已实现承诺。
