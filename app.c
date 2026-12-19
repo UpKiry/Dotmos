@@ -46,7 +46,8 @@ static void navItem(int x0,int w,int hx,int key,const char*label){
  else hint(hx,key,label);
 }
 static int hourFromDx(int dx){
- int d=dx>=0?(dx+43)/86:-((-dx+43)/86);
+ // Content follows the finger: dragging right reveals earlier hours.
+ int d=dx>=0?-((dx+43)/86):((-dx+43)/86);
  int v=(hourBase+d)%24;if(v<0)v+=24;return v;
 }
 static int hourIndex(void){
